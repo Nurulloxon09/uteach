@@ -123,12 +123,10 @@
       "confirmBroadcast": "Tick the box to confirm who gets this message.",
       "score": "Enter a score, e.g. 6.5.",
       "planCode": "Use 2 to 40 lowercase Latin letters, digits or _, starting with a letter.",
-      "username": "3–32 characters: Latin letters, digits, dot or underscore.",
-      "loginCode": "Enter the 6 digits from Telegram."
+      "username": "3–32 characters: Latin letters, digits, dot or underscore."
     },
     "auth": {
       "invalidCredentials": "Wrong login or password.",
-      "codeInvalid": "This code is wrong or has expired. Check it, or send a new one.",
       "rateLimited": "Too many attempts. Wait a few minutes and try again.",
       "usernameTaken": "This login is taken. Choose another one."
     },
@@ -240,31 +238,10 @@
     },
     "login": {
       "title": "Log in",
-      "description": "Enter your phone number. We'll send a login code to your Telegram.",
+      "description": "Log in with your login and password.",
       "submit": "Log in",
       "forgot": "Forgot your password?",
       "toSignup": "No account yet? Sign up"
-    },
-    "passwordLogin": {
-      "title": "Log in with a password",
-      "description": "Log in with your login and password."
-    },
-    "code": {
-      "send": "Send code",
-      "phoneFor": "Number: {phone}",
-      "sent": "If this number is linked to @{bot}, the code is already in your Telegram.",
-      "notLinked": "Not linked yet? Open @{bot}, press Start and share your number. Then send the code again.",
-      "openBot": "Open @{bot}",
-      "code": "Code from Telegram",
-      "submit": "Log in",
-      "resend": "Send the code again",
-      "resendIn": "Send again in {seconds} s",
-      "changeNumber": "Change number",
-      "chooseAccount": "This number opens several accounts. Choose one:",
-      "account": "{username} · {name}",
-      "withPassword": "Log in with a login and password",
-      "withCode": "Log in with a code from Telegram",
-      "telegramMessage": "Your uteach login code: {code}\n\nIt works for 5 minutes. Don't share it with anyone: uteach will never ask you for it."
     },
     "signup": {
       "title": "Create an account",

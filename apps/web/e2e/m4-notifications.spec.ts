@@ -129,11 +129,7 @@ test("Settings: edit a message with a live preview, reset it; Telegram without a
     .click();
   await expect(row).not.toContainText(en.settings.notifications.customized);
 
-  // The e2e bot username is set since M7i (playwright.config.ts), so the center's link and QR code show.
   await page.goto("/en/settings/telegram");
   await settled(page);
-  await expect(page.getByTestId("bot-link")).toHaveValue(
-    /^https:\/\/t\.me\/uteach_e2e_bot\?start=c_/,
-  );
-  await expect(page.getByTestId("bot-qr")).toBeVisible();
+  await expect(page.getByText(en.settings.telegram.notSetUp)).toBeVisible();
 });

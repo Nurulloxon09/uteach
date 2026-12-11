@@ -153,6 +153,18 @@ Status values: ☐ not started · ◐ in progress · ☑ done (all "done when" i
 
 ## Log
 
+### 2026-12-11 · M7i removed (Telegram login code)
+- The owner doesn't want the Telegram login code: login + password (M7f) is the only way in. Removed before #43
+  merged: `/login/code` and the code form, the server actions, `lib/login-code`, `loginCodeEnv` and
+  `LOGIN_CODE_SECRET` / the web's `TELEGRAM_BOT_TOKEN` (env examples, compose, CI), the m7i e2e spec and its
+  catalog keys; `/login` is the login + password form again. Kept: the `normalizePhone` spellings and the bot
+  username build arg (Settings → Telegram uses it).
+- Migration `m7i_removed` (the M7i migration is left as it was): drops `private.login_codes` and the four
+  `login_code_*` functions; `prune_otp_sends` back to its M4b body. pgTAP `m7i_removed` replaces `m7i_tg_login`.
+- Also on this branch: Docker images install with `--prefer-offline` (pnpm 12's supply-chain check needs metadata
+  `pnpm fetch` doesn't keep); pgTAP `m1_academic` test 45 no longer fails on Friday evenings.
+- Spec: the M7i plan in 30 is replaced by a REMOVED note; notes in 01, 02 and 10 updated.
+
 ### 2026-12-09 · M7i Telegram login code (plan + build, on top of M7f)
 - Owner chose option A: **staff** log in on `/login` with their phone and a 6-digit code from the bot; login +
   password moved to `/login/password`. Students and parents still have no website login (M9 Mini App).

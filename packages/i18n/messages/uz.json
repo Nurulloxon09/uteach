@@ -123,12 +123,10 @@
       "confirmBroadcast": "Qabul qiluvchilarni tekshirganingizni belgilang.",
       "score": "Ballni kiriting, masalan 6.5.",
       "planCode": "Harf bilan boshlanadigan 2–40 ta kichik lotin harfi, raqam yoki _.",
-      "username": "3–32 ta belgi: lotin harflari, raqamlar, nuqta yoki pastki chiziq.",
-      "loginCode": "Telegramdagi 6 xonali kodni kiriting."
+      "username": "3–32 ta belgi: lotin harflari, raqamlar, nuqta yoki pastki chiziq."
     },
     "auth": {
       "invalidCredentials": "Login yoki parol notoʻgʻri.",
-      "codeInvalid": "Kod notoʻgʻri yoki muddati oʻtgan. Tekshiring yoki yangisini yuboring.",
       "rateLimited": "Urinishlar juda koʻp. Bir necha daqiqadan soʻng qayta urinib koʻring.",
       "usernameTaken": "Bu login band. Boshqasini tanlang."
     },
@@ -240,31 +238,10 @@
     },
     "login": {
       "title": "Kirish",
-      "description": "Telefon raqamingizni kiriting. Kirish kodini Telegramingizga yuboramiz.",
+      "description": "Login va parolingiz bilan kiring.",
       "submit": "Kirish",
       "forgot": "Parolni unutdingizmi?",
       "toSignup": "Akkauntingiz yoʻqmi? Roʻyxatdan oʻting"
-    },
-    "passwordLogin": {
-      "title": "Parol bilan kirish",
-      "description": "Login va parolingiz bilan kiring."
-    },
-    "code": {
-      "send": "Kod yuborish",
-      "phoneFor": "Raqam: {phone}",
-      "sent": "Agar bu raqam @{bot} ga ulangan boʻlsa, kod Telegramingizga yuborildi.",
-      "notLinked": "Hali ulanmaganmisiz? @{bot} ni oching, Start tugmasini bosing va raqamingizni yuboring. Soʻng kodni qayta yuboring.",
-      "openBot": "@{bot} ni ochish",
-      "code": "Telegramdagi kod",
-      "submit": "Kirish",
-      "resend": "Kodni qayta yuborish",
-      "resendIn": "{seconds} soniyadan soʻng qayta yuborish",
-      "changeNumber": "Raqamni oʻzgartirish",
-      "chooseAccount": "Bu raqam bir nechta akkauntga ulangan. Birini tanlang:",
-      "account": "{username} · {name}",
-      "withPassword": "Login va parol bilan kirish",
-      "withCode": "Telegramdagi kod bilan kirish",
-      "telegramMessage": "uteach uchun kirish kodingiz: {code}\n\nKod 5 daqiqa amal qiladi. Uni hech kimga bermang: uteach uni hech qachon soʻramaydi."
     },
     "signup": {
       "title": "Akkaunt yaratish",
