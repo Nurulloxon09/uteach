@@ -45,6 +45,8 @@
     "loading": "Yuklanmoqda…",
     "copy": "Nusxalash",
     "copied": "Nusxalandi",
+    "showPassword": "Parolni koʻrsatish",
+    "hidePassword": "Parolni yashirish",
     "restored": "Qayta tiklandi.",
     "archivedToast": "Arxivlandi.",
     "actions": "Amallar",
@@ -228,6 +230,7 @@
   "auth": {
     "fields": {
       "phone": "Telefon raqami",
+      "phoneOptional": "Telefon raqami (ixtiyoriy)",
       "phonePlaceholder": "90 123 45 67",
       "password": "Parol",
       "passwordHint": "Kamida 8 ta belgi, harf va raqamlar bilan.",
@@ -236,20 +239,18 @@
       "confirmPassword": "Yangi parolni takrorlang",
       "username": "Login",
       "usernameHint": "U bilan kirasiz. Lotin harflari, raqamlar, nuqta yoki pastki chiziq, masalan dilnoza.k",
-      "phoneContact": "Markaz siz bilan bogʻlanishi uchun. Kod yuborilmaydi."
+      "phoneContact": "Markaz siz bilan bogʻlanishi va Telegram botimizni ulash uchun. Boʻsh qoldirsangiz ham boʻladi."
     },
     "login": {
       "title": "Kirish",
-      "description": "Telefon raqamingizni kiriting. Kirish kodini Telegramingizga yuboramiz.",
+      "description": "Login va parolingizni kiriting.",
       "submit": "Kirish",
       "forgot": "Parolni unutdingizmi?",
       "toSignup": "Akkauntingiz yoʻqmi? Roʻyxatdan oʻting"
     },
-    "passwordLogin": {
-      "title": "Parol bilan kirish",
-      "description": "Login va parolingiz bilan kiring."
-    },
     "code": {
+      "title": "Telegram kodi bilan kirish",
+      "description": "Telefon raqamingizni kiriting. Kirish kodini Telegramingizga yuboramiz.",
       "send": "Kod yuborish",
       "phoneFor": "Raqam: {phone}",
       "sent": "Agar bu raqam @{bot} ga ulangan boʻlsa, kod Telegramingizga yuborildi.",
@@ -274,11 +275,14 @@
     },
     "forgot": {
       "title": "Parolni unutdingizmi?",
-      "description": "Biz kod yubormaymiz. Yangi parolni shunday olasiz.",
+      "description": "Yangi parolni shunday olasiz.",
+      "telegramTitle": "@{bot} ga ulanganmisiz?",
+      "telegramBody": "Telegramdagi kod bilan kiring, soʻng yangi parol tanlang.",
+      "telegramLink": "Telegram kodi bilan kirish",
       "staffTitle": "Markaz xodimlari",
       "staffBody": "Markaz egasidan soʻrang. U «Xodimlar» boʻlimida sizni tanlab, yangi parol oʻrnatadi.",
       "ownerTitle": "Markaz egalari",
-      "ownerBody": "Roʻyxatdan oʻtgan raqamingizdan uteachga Telegramda yozing. Sizga yangi parol oʻrnatamiz.",
+      "ownerBody": "uteachga Telegramda loginingiz va markazingiz nomini yozing. Sizga yangi parol oʻrnatamiz.",
       "writeUs": "uteachga Telegramda yozish",
       "backToLogin": "Kirishga qaytish"
     },

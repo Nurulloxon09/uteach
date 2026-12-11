@@ -241,3 +241,12 @@ export function capStudents(center: string, limit: number): Promise<void> {
       where name = ${center}`;
   });
 }
+
+/** The phone on the profile with this login (null when none was given at sign-up, M7j). */
+export function profilePhone(login: string): Promise<string | null> {
+  return withDb(async (sql) => {
+    const rows = await sql<{ phone: string | null }[]>`
+      select phone from public.profiles where username = ${login}`;
+    return rows[0]?.phone ?? null;
+  });
+}

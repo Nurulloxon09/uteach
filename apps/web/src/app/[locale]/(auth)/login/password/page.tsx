@@ -1,23 +1,14 @@
-import { getTranslations } from "next-intl/server";
-import { AuthCard } from "@/components/patterns";
-import { loginCodeEnv } from "@/lib/env";
+import { getLocale } from "next-intl/server";
+import { redirect } from "@/i18n/navigation";
 import { safeNextPath } from "@/lib/paths";
-import { LoginForm } from "../login-form";
 
-export async function generateMetadata() {
-  const t = await getTranslations("auth.passwordLogin");
-  return { title: t("title") };
-}
-
-/** Login + password (M7f), the fallback to the Telegram code on /login (M7i). */
+/** Login + password lived here in M7i; it is /login again since M7j, so old links land there. */
 export default async function PasswordLoginPage({
   searchParams,
 }: PageProps<"/[locale]/login/password">) {
-  const t = await getTranslations("auth.passwordLogin");
   const next = safeNextPath((await searchParams).next);
-  return (
-    <AuthCard title={t("title")} description={<>{t("description")}</>}>
-      <LoginForm next={next} codeLogin={loginCodeEnv() !== null} />
-    </AuthCard>
-  );
+  return redirect({
+    href: next ? { pathname: "/login", query: { next } } : "/login",
+    locale: await getLocale(),
+  });
 }

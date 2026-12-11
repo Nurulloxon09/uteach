@@ -30,6 +30,7 @@ import {
 } from "@/lib/login-code";
 import { createServiceClient } from "@/lib/supabase/service";
 import {
+  optionalPhoneField,
   passwordField,
   phoneField,
   requiredText,
@@ -62,13 +63,13 @@ async function goTo(href: string): Promise<never> {
 const signUpSchema = z.object({
   fullName: requiredText(),
   username: usernameField,
-  phone: phoneField(),
+  phone: optionalPhoneField(),
   password: passwordField,
 });
 
 /**
  * Creates the account on the server (public Auth sign-ups are off, 10 "Auth" M7f): the login becomes the hidden
- * Auth email, confirmed at once, then the person is signed in. The phone is contact information only.
+ * Auth email, confirmed at once, then the person is signed in. The phone is optional contact information (M7j).
  */
 export async function signUpAction(_prev: ActionState, form: FormData): Promise<ActionState> {
   const parsed = signUpSchema.safeParse({
@@ -88,7 +89,7 @@ export async function signUpAction(_prev: ActionState, form: FormData): Promise<
     email,
     password,
     email_confirm: true,
-    user_metadata: { full_name: fullName, phone, locale },
+    user_metadata: { full_name: fullName, phone: phone ?? undefined, locale },
   });
   if (createError) {
     if (createError.code === "email_exists" || createError.code === "user_already_exists")

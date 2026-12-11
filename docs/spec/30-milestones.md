@@ -715,6 +715,30 @@ Global "done when" for every milestone:
 >   teacher logs in by code; a wrong code; an unknown number gets the same screen. Other specs log in through
 >   `/login/password`.
 > - Not in M7i: codes for students or parents on the website (M9 Mini App), removing passwords, per-IP limits.
+>
+> PROPOSED (M7j plan, 2026-12-11): **login + password is the main way in again; the phone is optional.** ✅ Asked by
+> the owner ("login + password, especially for people without a phone number"; Continue with Google is step 2,
+> M7k). Built on top of M7i; one PR.
+> - **`/login`** is login + password (M7f form). The Telegram code moves to **`/login/code`**, reached by "Log in with
+>   a code from Telegram" under the form, shown only when the bot is set up here. The old **`/login/password`**
+>   redirects to `/login` (with `next`), so saved links keep working.
+> - **Password fields** get a show/hide button (new `PasswordField` pattern, on `/dev/ui`): log in, sign up and
+>   change password. Spaces around the login are trimmed (logins were already case-insensitive).
+> - **Sign-up:** the phone is **optional** ("Phone number (optional)"). Given, it must still be a valid E.164
+>   number. Without one, the person can't link the staff bot (linking matches `profiles.phone`, 17) and so has no
+>   Telegram code login; they use their password.
+> - **Migration `m7j_optional_phone`:** `profiles.phone` drops `not null` (the E.164 check stays); the new-user
+>   trigger no longer raises `phone_required` (the login is still required). Nothing else reads the phone as
+>   required: the outbox `coalesce`s it, `/admin` centers skips an empty one, bot linking just finds no row.
+> - **Forgot password** gets a first option when the bot is set up: "Linked to @bot? Log in with a code from
+>   Telegram, then set a new password" → `/login/code?next=/reset-password`. Staff still ask their owner; owners
+>   write to uteach with their login (no longer "from the phone you signed up with").
+> - **Tests:** pgTAP `m7j_optional_phone` (an account without a phone gets a profile with a null phone; a bad phone
+>   is still refused; no login is still refused); e2e: sign up without a phone and log in on `/login`,
+>   `/login/password` redirects, the show-password button; the m7i spec uses `/login/code`; every spec logs in on
+>   `/login` again.
+> - Not in M7j: adding or changing your phone after sign-up (M7g "My profile"), Google sign-in (M7k), removing
+>   the Telegram code.
 - [x] Owner/admin/teacher dashboards show the numbers defined in 20, verified against fixture data. (M7c: pgTAP `m7c_dashboards`, 41 checks on a fixture center with 2 branches: every owner number for all branches and each branch, an admin of one branch with and without permissions, both teachers, and refusals for other roles and centers; passes on real Postgres and PGlite. Owner Home checked in the browser on local data; screenshots at 1440/390.)
 - [ ] Prod: `docker compose up` on the VPS serves HTTPS; deploy from CI; worker and web restart automatically; daily DB backup verified by a restore test; error tracking receives a test error; an uptime alert reaches Telegram.
 - [ ] A full dry run with real data from a friendly center (import → a week of attendance → month-start charges → payments → reminders) is completed with no blocking bugs.

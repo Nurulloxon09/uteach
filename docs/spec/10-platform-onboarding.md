@@ -5,6 +5,10 @@ Tables: `profiles`, `centers`, `branches`, `rooms`, `memberships`, `plans`, `pla
 
 ## Auth (M0)
 
+> ✅ CONFIRMED by owner (2026-12-11), on top of the notes below: `/login` is **login + password** again and the
+> phone is **optional** at sign-up; the Telegram code moves to `/login/code`. Continue with Google comes next
+> (M7k). Details in 30 (M7j plan).
+
 > ✅ CONFIRMED by owner (2026-12-09), on top of the note below: staff log in on `/login` with their phone and a
 > 6-digit code from the Telegram bot; login + password stays on `/login/password` as a fallback. Details in 30
 > (M7i plan).

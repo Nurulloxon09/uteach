@@ -13,7 +13,7 @@ type Account = { id: string; username: string; name: string };
 
 /**
  * Log in with a code from the Telegram bot (30 M7i plan): phone → "Send code" → the code step, which looks the same
- * for every number and says how to link the bot. Login + password stays one link away.
+ * for every number and says how to link the bot. Login + password (/login) is one link away.
  */
 export function CodeLoginForm({ next, bot }: { next: string | null; bot: string }) {
   const t = useTranslations("auth");
@@ -54,7 +54,7 @@ export function CodeLoginForm({ next, bot }: { next: string | null; bot: string 
       )}
       <div className="flex flex-col gap-2 text-center text-sm">
         <Link
-          href={next ? { pathname: "/login/password", query: { next } } : "/login/password"}
+          href={next ? { pathname: "/login", query: { next } } : "/login"}
           className="text-muted-foreground underline-offset-4 hover:text-primary hover:underline"
         >
           {t("code.withPassword")}
