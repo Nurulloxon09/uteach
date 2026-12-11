@@ -5,8 +5,9 @@ Tables: `profiles`, `centers`, `branches`, `rooms`, `memberships`, `plans`, `pla
 
 ## Auth (M0)
 
-> ✅ CONFIRMED by owner (2026-12-11): the Telegram login code (M7i, 2026-12-09) is removed; login + password
-> (M7f) stays the only way to log in.
+> ✅ CONFIRMED by owner (2026-12-11), on top of the notes below: `/login` is **login + password** and the phone is
+> **optional** at sign-up (30, M7j plan). The Telegram login code (M7i, 2026-12-09) was removed the same day: login
+> + password (M7f) stays the only way to log in. Continue with Google comes next (M7k).
 
 > ✅ CONFIRMED by owner (2026-10-28), replaces the note below: login is **login name + password**; everyone picks
 > their own login; no SMS code at sign-up or for passwords. Details in 30 (M7f plan).

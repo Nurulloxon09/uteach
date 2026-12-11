@@ -111,13 +111,15 @@ create type invoice_status    as enum ('draft','issued','paid','void');
 > through `member_logins(center)`; `set_member_password` (owner → member) and `admin_set_password` (super-admin)
 > reset passwords and write `audit_log`.
 
+> PROPOSED (M7j): `phone` may be null (sign-up without a phone); the E.164 check stays for any phone given.
+
 One row per `auth.users` row, created by trigger on sign-up.
 | column | type | notes |
 |---|---|---|
 | id | uuid pk | `references auth.users(id) on delete cascade` |
 | full_name | text not null | |
 | username | citext unique not null | M7f: the login; `^[a-z0-9][a-z0-9._]{2,31}$`; the Auth email is `{username}@login.uteach.invalid` |
-| phone | text not null | E.164; contact only since M7f (not unique, not verified) |
+| phone | text | E.164; contact only since M7f (not unique, not verified); optional since M7j |
 | locale | text not null default 'uz' | `check in ('uz','ru','en')` |
 | is_super_admin | boolean not null default false | settable only by the service role |
 

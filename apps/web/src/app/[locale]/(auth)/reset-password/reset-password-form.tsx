@@ -2,7 +2,7 @@
 
 import { useTranslations } from "next-intl";
 import { useActionState } from "react";
-import { Field, FormMessage, SubmitButton } from "@/components/patterns";
+import { FormMessage, PasswordField, SubmitButton } from "@/components/patterns";
 import { resetPasswordAction } from "../actions";
 
 export function ResetPasswordForm() {
@@ -12,18 +12,16 @@ export function ResetPasswordForm() {
   return (
     <form action={action} className="grid gap-4" noValidate>
       <FormMessage state={state} />
-      <Field
+      <PasswordField
         name="password"
-        type="password"
         autoComplete="new-password"
         label={t("fields.newPassword")}
         hint={t("fields.passwordHint")}
         state={state}
         required
       />
-      <Field
+      <PasswordField
         name="confirm"
-        type="password"
         autoComplete="new-password"
         label={t("fields.confirmPassword")}
         state={state}

@@ -2,7 +2,7 @@
 
 import { useTranslations } from "next-intl";
 import { useActionState } from "react";
-import { Field, FormMessage, SubmitButton } from "@/components/patterns";
+import { Field, FormMessage, PasswordField, SubmitButton } from "@/components/patterns";
 import { Link } from "@/i18n/navigation";
 import { signUpAction } from "../actions";
 
@@ -36,15 +36,13 @@ export function SignupForm({ next }: { next: string | null }) {
         type="tel"
         inputMode="tel"
         autoComplete="tel"
-        label={t("fields.phone")}
+        label={t("fields.phoneOptional")}
         placeholder={t("fields.phonePlaceholder")}
         hint={t("fields.phoneContact")}
         state={state}
-        required
       />
-      <Field
+      <PasswordField
         name="password"
-        type="password"
         autoComplete="new-password"
         label={t("fields.password")}
         hint={t("fields.passwordHint")}

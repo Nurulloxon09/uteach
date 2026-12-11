@@ -10,13 +10,16 @@ export async function settled(page: Page) {
   await page.waitForLoadState("networkidle");
 }
 
-/** Fill the sign-up form (already open) and send it: login + password, the phone is contact only (M7f). */
+/**
+ * Fill the sign-up form (already open) and send it: login + password; the phone is contact only (M7f) and optional
+ * (M7j), so an empty `phone` leaves the field blank.
+ */
 export async function signUp(page: Page, person: Person) {
   await settled(page);
   await page.getByLabel(en.auth.fields.fullName).fill(person.name);
   await page.getByLabel(en.auth.fields.username).fill(person.login);
-  await page.getByLabel(en.auth.fields.phone).fill(person.phone);
-  await page.getByLabel(en.auth.fields.password).fill(person.password);
+  if (person.phone) await page.getByLabel(en.auth.fields.phoneOptional).fill(person.phone);
+  await page.getByLabel(en.auth.fields.password, { exact: true }).fill(person.password);
   await page.getByRole("button", { name: en.auth.signup.submit }).click();
 }
 
@@ -24,7 +27,7 @@ export async function logIn(page: Page, login: string, password: string) {
   await page.goto("/en/login");
   await settled(page);
   await page.getByLabel(en.auth.fields.username).fill(login);
-  await page.getByLabel(en.auth.fields.password).fill(password);
+  await page.getByLabel(en.auth.fields.password, { exact: true }).fill(password);
   await page.getByRole("button", { name: en.auth.login.submit }).click();
 }
 

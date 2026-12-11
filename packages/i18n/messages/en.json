@@ -45,6 +45,8 @@
     "loading": "Loading…",
     "copy": "Copy",
     "copied": "Copied",
+    "showPassword": "Show password",
+    "hidePassword": "Hide password",
     "restored": "Restored.",
     "archivedToast": "Archived.",
     "actions": "Actions",
@@ -226,6 +228,7 @@
   "auth": {
     "fields": {
       "phone": "Phone number",
+      "phoneOptional": "Phone number (optional)",
       "phonePlaceholder": "90 123 45 67",
       "password": "Password",
       "passwordHint": "At least 8 characters, with letters and numbers.",
@@ -234,7 +237,7 @@
       "confirmPassword": "Repeat the new password",
       "username": "Login",
       "usernameHint": "You'll log in with it. Latin letters, digits, dot or underscore, e.g. dilnoza.k",
-      "phoneContact": "So your center can reach you. No code is sent."
+      "phoneContact": "So your center can reach you. You can leave it empty."
     },
     "login": {
       "title": "Log in",
@@ -255,7 +258,7 @@
       "staffTitle": "Staff of a center",
       "staffBody": "Ask your center's owner. They open Staff, choose you and set a new password.",
       "ownerTitle": "Center owners",
-      "ownerBody": "Write to uteach on Telegram from the phone you signed up with. We'll set a new password for you.",
+      "ownerBody": "Write to uteach on Telegram with your login and your center's name. We'll set a new password for you.",
       "writeUs": "Write to uteach on Telegram",
       "backToLogin": "Back to log in"
     },

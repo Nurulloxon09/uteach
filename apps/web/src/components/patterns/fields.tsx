@@ -1,5 +1,6 @@
 "use client";
 
+import { Eye, EyeOff } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useFormStatus } from "react-dom";
 import { useState, type ComponentProps, type ReactNode } from "react";
@@ -143,6 +144,52 @@ export function Field({ name, label, hint, state, className, ...input }: FieldPr
         {...input}
         defaultValue={input.value === undefined ? (echoed ?? input.defaultValue) : undefined}
       />
+    </FieldShell>
+  );
+}
+
+/** A password `Field` with a show/hide button at the end of the input (M7j). */
+export function PasswordField({
+  name,
+  label,
+  hint,
+  state,
+  className,
+  ...input
+}: Omit<FieldProps, "type">) {
+  const t = useTranslations("common");
+  const [shown, setShown] = useState(false);
+  const { error } = fieldState(state, name);
+  const id = input.id ?? `field-${name}`;
+  return (
+    <FieldShell id={id} name={name} label={label} hint={hint} state={state} className={className}>
+      <div className="relative">
+        <Input
+          id={id}
+          name={name}
+          type={shown ? "text" : "password"}
+          autoCapitalize="none"
+          spellCheck={false}
+          aria-invalid={error ? true : undefined}
+          aria-describedby={error ? `${id}-error` : undefined}
+          {...input}
+          className="pr-12"
+        />
+        <button
+          type="button"
+          onClick={() => setShown((s) => !s)}
+          aria-label={shown ? t("hidePassword") : t("showPassword")}
+          aria-pressed={shown}
+          aria-controls={id}
+          className="absolute inset-y-0 right-0 flex w-12 items-center justify-center rounded-r-xl text-muted-foreground outline-none transition-colors hover:text-foreground focus-visible:ring-2 focus-visible:ring-primary/30"
+        >
+          {shown ? (
+            <EyeOff className="size-5" strokeWidth={1.8} aria-hidden />
+          ) : (
+            <Eye className="size-5" strokeWidth={1.8} aria-hidden />
+          )}
+        </button>
+      </div>
     </FieldShell>
   );
 }

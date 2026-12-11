@@ -681,6 +681,25 @@ Global "done when" for every milestone:
 > REMOVED (M7i, 2026-12-11): the Telegram login code was built (#43) and then removed before merging: the owner
 > wants login + password only. Migration `m7i_removed` drops what `m7i_tg_login` added; the wider phone spellings
 > in `normalizePhone` stay.
+>
+> PROPOSED (M7j plan, 2026-12-11; updated the same day when M7i was removed): **login + password only; the phone is
+> optional.** ✅ Asked by the owner ("login + password, especially for people without a phone number"; Continue
+> with Google is step 2, M7k). One PR.
+> - **`/login`** is login + password (M7f form). The old **`/login/password`** (M7i) redirects to `/login` (with
+>   `next`), so saved links keep working.
+> - **Password fields** get a show/hide button (new `PasswordField` pattern, on `/dev/ui`): log in, sign up and
+>   change password. Spaces around the login are trimmed (logins were already case-insensitive).
+> - **Sign-up:** the phone is **optional** ("Phone number (optional)"). Given, it must still be a valid E.164
+>   number. Without one, the person can't link the staff bot (linking matches `profiles.phone`, 17).
+> - **Migration `m7j_optional_phone`:** `profiles.phone` drops `not null` (the E.164 check stays); the new-user
+>   trigger no longer raises `phone_required` (the login is still required). Nothing else reads the phone as
+>   required: the outbox `coalesce`s it, `/admin` centers skips an empty one, bot linking just finds no row.
+> - **Forgot password:** staff ask their owner; owners write to uteach with their login and center name (no longer
+>   "from the phone you signed up with").
+> - **Tests:** pgTAP `m7j_optional_phone` (an account without a phone gets a profile with a null phone; a bad phone
+>   is still refused; no login is still refused); e2e: sign up without a phone and log in on `/login`,
+>   `/login/password` redirects, the show-password button, a bad phone is refused.
+> - Not in M7j: adding or changing your phone after sign-up (M7g "My profile"), Google sign-in (M7k).
 - [x] Owner/admin/teacher dashboards show the numbers defined in 20, verified against fixture data. (M7c: pgTAP `m7c_dashboards`, 41 checks on a fixture center with 2 branches: every owner number for all branches and each branch, an admin of one branch with and without permissions, both teachers, and refusals for other roles and centers; passes on real Postgres and PGlite. Owner Home checked in the browser on local data; screenshots at 1440/390.)
 - [ ] Prod: `docker compose up` on the VPS serves HTTPS; deploy from CI; worker and web restart automatically; daily DB backup verified by a restore test; error tracking receives a test error; an uptime alert reaches Telegram.
 - [ ] A full dry run with real data from a friendly center (import → a week of attendance → month-start charges → payments → reminders) is completed with no blocking bugs.

@@ -1237,14 +1237,14 @@ isOneToOne: false
                   ]
                 },"profiles": {
                   Row: {
-                    "created_at": string,"full_name": string,"id": string,"is_super_admin": boolean,"locale": string,"phone": string,"updated_at": string,"username": string
+                    "created_at": string,"full_name": string,"id": string,"is_super_admin": boolean,"locale": string,"phone": string | null,"updated_at": string,"username": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "created_at"?: string,"full_name": string,"id": string,"is_super_admin"?: boolean,"locale"?: string,"phone": string,"updated_at"?: string,"username": string
+                    "created_at"?: string,"full_name": string,"id": string,"is_super_admin"?: boolean,"locale"?: string,"phone"?: string | null,"updated_at"?: string,"username": string
                   }
                   Update: {
-                    "created_at"?: string,"full_name"?: string,"id"?: string,"is_super_admin"?: boolean,"locale"?: string,"phone"?: string,"updated_at"?: string,"username"?: string
+                    "created_at"?: string,"full_name"?: string,"id"?: string,"is_super_admin"?: boolean,"locale"?: string,"phone"?: string | null,"updated_at"?: string,"username"?: string
                   }
                   Relationships: [
                     

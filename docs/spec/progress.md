@@ -7,7 +7,7 @@ Claude updates this file at the end of every work session and when a milestone's
 Format: newest first. Keep it short and factual.
 
 ## Current milestone
-**M7 · Launch**: ◐ in progress (plan #31; M7a subscriptions & limits, M7b super-admin & audit log, M7c dashboards and M7e public pages & full loop built; M7d and the dry run wait for the owner's accounts and a friendly center). M6 · Exam scores is ☑ done (#27, #28, #29, #30). M5 is ☑ done (#22, #23, #24, #26). M4's last item (sign-up OTP by real SMS) is still open: it waits for
+**M7 · Launch**: ◐ in progress (plan #31; M7a subscriptions & limits, M7b super-admin & audit log, M7c dashboards, M7e public pages & full loop, M7f/M7i login and M7j password-first login built; M7d and the dry run wait for the owner's accounts and a friendly center). M6 · Exam scores is ☑ done (#27, #28, #29, #30). M5 is ☑ done (#22, #23, #24, #26). M4's last item (sign-up OTP by real SMS) is still open: it waits for
 Eskiz and the hosted Phone provider. M6's decisions are in `30-milestones.md` (M6) and the `PROPOSED (M6 plan)`
 notes in 02, 03, 05-ui, 16 and 17.
 
@@ -152,6 +152,20 @@ Status values: ☐ not started · ◐ in progress · ☑ done (all "done when" i
 | Typecheck, lint, unit, i18n, existing M0 e2e pass | ☑ | `pnpm typecheck && pnpm lint && pnpm test && pnpm check:i18n && pnpm db:test:lite && pnpm e2e` all green (2026-10-11); `next build` passes |
 
 ## Log
+
+### 2026-12-11 · M7j login + password only, optional phone (plan + build; updated after M7i was removed)
+- Owner chose login + password, "especially without a phone number"; Continue with Google is step 2 (M7k). Plan:
+  `PROPOSED (M7j plan)` in 30, notes in 02 and 10.
+- `/login` is login + password; `/login/password` (M7i's address) redirects to `/login` and keeps `next`.
+- New `PasswordField` pattern (show/hide button, on `/dev/ui`) on log in, sign up and change password.
+- Sign-up phone is optional (`optionalPhoneField`); migration `m7j_optional_phone`: `profiles.phone` nullable, the
+  new-user trigger no longer raises `phone_required`. `CurrentUser.phone` is nullable.
+- Forgot password: owners write to uteach with their login and center name.
+- Tests: pgTAP `m7j_optional_phone` (6 checks; PGlite and local Supabase); e2e `m7j-password-login.spec.ts`
+  (4 tests); helpers log in on `/login`. Screenshots of the auth pages at 1440/390 checked.
+- Migrations applied by hand to the local DB (no reset). Known gaps: full e2e suite not run locally (CI runs it);
+  M7g's `memberships.phone` back-fill must allow a profile without a phone when M7g is merged; hosted DB needs
+  `supabase db push` (owner's yes first).
 
 ### 2026-12-11 · M7i removed (Telegram login code)
 - The owner doesn't want the Telegram login code: login + password (M7f) is the only way in. Removed before #43
