@@ -97,6 +97,11 @@ jobs:
             echo "SUPABASE_SECRET_KEY=$SERVICE_KEY"
             grep '^SEND_SMS_HOOK_SECRET=' apps/web/.env.example
             echo "SMS_PROVIDER=console"
+            # Telegram login codes (M7i) against the e2e's fake Bot API; test-only values, as in playwright.config.ts.
+            echo "NEXT_PUBLIC_TELEGRAM_BOT_USERNAME=uteach_e2e_bot"
+            echo "TELEGRAM_BOT_TOKEN=100000:e2e-fake-token"
+            echo "TELEGRAM_API_ROOT=http://127.0.0.1:3999"
+            echo "LOGIN_CODE_SECRET=e2e-login-code-secret-0123456789abcdef"
           } > apps/web/.env.local
       - run: pnpm --filter @uteach/web build
       - run: pnpm --filter @uteach/web exec playwright install --with-deps chromium

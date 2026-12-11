@@ -6,7 +6,8 @@ import { Field, FormMessage, SubmitButton } from "@/components/patterns";
 import { Link } from "@/i18n/navigation";
 import { loginAction } from "../actions";
 
-export function LoginForm({ next }: { next: string | null }) {
+/** Login + password (M7f); `codeLogin` links back to the Telegram code on /login (M7i). */
+export function LoginForm({ next, codeLogin }: { next: string | null; codeLogin: boolean }) {
   const t = useTranslations("auth");
   const [state, action] = useActionState(loginAction, null);
 
@@ -33,6 +34,14 @@ export function LoginForm({ next }: { next: string | null }) {
       />
       <SubmitButton className="w-full">{t("login.submit")}</SubmitButton>
       <div className="flex flex-col gap-2 text-center text-sm">
+        {codeLogin ? (
+          <Link
+            href={next ? { pathname: "/login", query: { next } } : "/login"}
+            className="text-muted-foreground underline-offset-4 hover:text-primary hover:underline"
+          >
+            {t("code.withCode")}
+          </Link>
+        ) : null}
         <Link
           href="/forgot-password"
           className="text-muted-foreground underline-offset-4 hover:text-primary hover:underline"

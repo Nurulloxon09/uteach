@@ -111,6 +111,10 @@ Pure business logic (money maths, proration, schedule expansion, rounding, payro
 > PROPOSED (M7f): the sign-up server action joins the allow-list: it creates the Auth account with the service role
 > (public Auth sign-ups are off), and does nothing else with it.
 
+> PROPOSED (M7i): the Telegram login-code server actions (`sendLoginCodeAction`, `verifyLoginCodeAction`) join
+> the allow-list: they call only the `login_code_*` functions and `auth.admin.generateLink`. apps/web also gets
+> `TELEGRAM_BOT_TOKEN` (server only) to send the code with `sendMessage`; the bot itself stays in the worker.
+
 > PROPOSED: the service-role allow-list (`/tg/api`, `/api/pay/*`, `/admin`, auth hooks) and the routes `/[locale]/(app)`, `/[locale]/tg`, `/admin`, `/api/leads/capture`, `/api/v1`. Canvas only names `/tg`, `/tg/api` and `/api/pay/*`.
 
 - Staff app: owner and admin on desktop, teacher pages optimised for mobile.

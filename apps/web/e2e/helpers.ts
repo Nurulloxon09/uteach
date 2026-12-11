@@ -20,8 +20,9 @@ export async function signUp(page: Page, person: Person) {
   await page.getByRole("button", { name: en.auth.signup.submit }).click();
 }
 
+/** Login + password on `/login/password` (M7i moved it there; `/login` asks for a Telegram code). */
 export async function logIn(page: Page, login: string, password: string) {
-  await page.goto("/en/login");
+  await page.goto("/en/login/password");
   await settled(page);
   await page.getByLabel(en.auth.fields.username).fill(login);
   await page.getByLabel(en.auth.fields.password).fill(password);

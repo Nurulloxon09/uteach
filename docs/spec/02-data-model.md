@@ -1433,6 +1433,12 @@ RLS: PERM(import).
 > `bot_attendance`, `bot_payments`, `bot_scores` (M6c)), each limited to subjects linked to the given Telegram user.
 > **`private.otp_sends`** (`phone_hash text, sent_at timestamptz`): the per-phone OTP limit log written by the auth
 > SMS hook (10); no grants, rows older than a day are removed by pg_cron.
+>
+> PROPOSED (M7i): **`private.login_codes`** (`id uuid, phone text (E.164), code_hash text (HMAC-SHA-256 hex),
+> expires_at timestamptz, attempts smallint (≤ 5), used_at timestamptz, created_at timestamptz`): Telegram login
+> codes (30 M7i plan). RLS on, no grants; reached only through the service-role functions `login_code_issue`,
+> `login_code_take`, `login_code_accounts` and `login_code_use`. Rows older than a day go with the `prune_otp_sends`
+> job.
 
 ---
 

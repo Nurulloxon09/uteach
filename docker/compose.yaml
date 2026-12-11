@@ -9,6 +9,7 @@ services:
       args:
         NEXT_PUBLIC_SUPABASE_URL: ${NEXT_PUBLIC_SUPABASE_URL}
         NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: ${NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY}
+        NEXT_PUBLIC_TELEGRAM_BOT_USERNAME: ${NEXT_PUBLIC_TELEGRAM_BOT_USERNAME:-}
     environment:
       SEND_SMS_HOOK_SECRET: ${SEND_SMS_HOOK_SECRET}
       SMS_PROVIDER: ${SMS_PROVIDER:-console}
@@ -17,6 +18,9 @@ services:
       ESKIZ_PASSWORD: ${ESKIZ_PASSWORD:-}
       ESKIZ_FROM: ${ESKIZ_FROM:-}
       SITE_URL: https://${SITE_DOMAIN}
+      # Telegram login codes (M7i): the same bot token as the worker, and the key codes are stored under.
+      TELEGRAM_BOT_TOKEN: ${TELEGRAM_BOT_TOKEN:-}
+      LOGIN_CODE_SECRET: ${LOGIN_CODE_SECRET:-}
     restart: unless-stopped
 
   worker:

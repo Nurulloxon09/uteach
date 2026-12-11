@@ -104,7 +104,9 @@ test.describe.serial("M0 foundation", () => {
     await expect(page).toHaveURL(/\/en\/home$/);
     await logOut(page);
 
-    // "Forgot password" explains who sets a new one (no SMS).
+    // "Forgot password" (on the password page since M7i) explains who sets a new one (no SMS).
+    await page.getByRole("link", { name: en.auth.code.withPassword }).click();
+    await expect(page).toHaveURL(/\/en\/login\/password$/);
     await page.getByRole("link", { name: en.auth.login.forgot }).click();
     await expect(page).toHaveURL(/\/en\/forgot-password$/);
     await expect(page.getByTestId("forgot-help")).toContainText(en.auth.forgot.staffBody);

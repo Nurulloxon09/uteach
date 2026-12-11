@@ -1924,6 +1924,22 @@ isOneToOne: false
               "conflict_kind": string,"other_group_name": string,"other_starts_at": string
             }[]
                            },
+"login_code_accounts":
+{ Args: { "p_phone": string }; Returns: {
+              "full_name": string,"profile_id": string,"username": string
+            }[]
+                           },
+"login_code_issue":
+{ Args: { "p_code_hash": string,"p_id": string,"p_phone": string }; Returns: Json
+                           },
+"login_code_take":
+{ Args: { "p_phone": string }; Returns: {
+              "code_hash": string,"id": string
+            }[]
+                           },
+"login_code_use":
+{ Args: { "p_id": string }; Returns: boolean
+                           },
 "mark_platform_invoice_paid":
 { Args: { "p_invoice_id": string,"p_note"?: string }; Returns: undefined
                            },
