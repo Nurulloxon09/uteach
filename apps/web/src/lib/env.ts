@@ -70,30 +70,3 @@ export function serviceSecretKey(): string | null {
 
 /** The secret key for /admin (null: /admin says it isn't set up). */
 export const adminSecretKey = serviceSecretKey;
-
-/**
- * Telegram login codes (M7i): the bot token to send them, the HMAC key they are stored under, and the secret key
- * for the `login_code_*` functions. Null when any is missing: /login then offers only login + password.
- */
-export function loginCodeEnv() {
-  const parsed = z
-    .object({
-      TELEGRAM_BOT_TOKEN: z.string().regex(/^\d+:[\w-]+$/),
-      /** At least 32 characters, e.g. `openssl rand -hex 32`. */
-      LOGIN_CODE_SECRET: z.string().min(32),
-      SUPABASE_SECRET_KEY: z.string().min(1),
-      /** For tests against a fake Bot API (like the worker's). */
-      TELEGRAM_API_ROOT: z.url().default("https://api.telegram.org"),
-      botUsername: z.string().min(1),
-    })
-    .safeParse({
-      TELEGRAM_BOT_TOKEN: process.env.TELEGRAM_BOT_TOKEN || undefined,
-      LOGIN_CODE_SECRET: process.env.LOGIN_CODE_SECRET || undefined,
-      SUPABASE_SECRET_KEY: process.env.SUPABASE_SECRET_KEY || undefined,
-      TELEGRAM_API_ROOT: process.env.TELEGRAM_API_ROOT || undefined,
-      botUsername: publicEnv.NEXT_PUBLIC_TELEGRAM_BOT_USERNAME,
-    });
-  return parsed.success ? parsed.data : null;
-}
-
-export type LoginCodeEnv = NonNullable<ReturnType<typeof loginCodeEnv>>;

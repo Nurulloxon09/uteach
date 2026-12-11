@@ -153,22 +153,31 @@ Status values: ☐ not started · ◐ in progress · ☑ done (all "done when" i
 
 ## Log
 
-### 2026-12-11 · M7j login + password first, optional phone (plan + build, on top of M7i)
-- Owner chose login + password as the main way in, "especially without a phone number"; Continue with Google is
-  step 2 (M7k). Plan: `PROPOSED (M7j plan)` in 30, notes in 02 and 10.
-- `/login` is login + password again; the Telegram code moved to `/login/code` (redirects to `/login` without the
-  bot); `/login/password` redirects to `/login` and keeps `next`.
+### 2026-12-11 · M7j login + password only, optional phone (plan + build; updated after M7i was removed)
+- Owner chose login + password, "especially without a phone number"; Continue with Google is step 2 (M7k). Plan:
+  `PROPOSED (M7j plan)` in 30, notes in 02 and 10.
+- `/login` is login + password; `/login/password` (M7i's address) redirects to `/login` and keeps `next`.
 - New `PasswordField` pattern (show/hide button, on `/dev/ui`) on log in, sign up and change password.
 - Sign-up phone is optional (`optionalPhoneField`); migration `m7j_optional_phone`: `profiles.phone` nullable, the
   new-user trigger no longer raises `phone_required`. `CurrentUser.phone` is nullable.
-- Forgot password: first option "Linked to @bot?" → `/login/code?next=/reset-password`; owners write to uteach
-  with their login.
+- Forgot password: owners write to uteach with their login and center name.
 - Tests: pgTAP `m7j_optional_phone` (6 checks; PGlite and local Supabase); e2e `m7j-password-login.spec.ts`
-  (4 tests, pass locally); `m7i-tg-login.spec.ts` uses `/login/code` and gains the forgot → code → new password
-  test (passes locally); helpers log in on `/login`. Screenshots of the four auth pages at 1440/390 checked.
-- Migration applied by hand to the local DB (no reset). Known gaps: full e2e suite not run locally (CI runs it);
-  the first m7i test can't re-run on a DB that already has its account; M7g's `memberships.phone` back-fill must
-  allow a profile without a phone when M7g is merged; hosted DB needs `supabase db push` (owner's yes first).
+  (4 tests); helpers log in on `/login`. Screenshots of the auth pages at 1440/390 checked.
+- Migrations applied by hand to the local DB (no reset). Known gaps: full e2e suite not run locally (CI runs it);
+  M7g's `memberships.phone` back-fill must allow a profile without a phone when M7g is merged; hosted DB needs
+  `supabase db push` (owner's yes first).
+
+### 2026-12-11 · M7i removed (Telegram login code)
+- The owner doesn't want the Telegram login code: login + password (M7f) is the only way in. Removed before #43
+  merged: `/login/code` and the code form, the server actions, `lib/login-code`, `loginCodeEnv` and
+  `LOGIN_CODE_SECRET` / the web's `TELEGRAM_BOT_TOKEN` (env examples, compose, CI), the m7i e2e spec and its
+  catalog keys; `/login` is the login + password form again. Kept: the `normalizePhone` spellings and the bot
+  username build arg (Settings → Telegram uses it).
+- Migration `m7i_removed` (the M7i migration is left as it was): drops `private.login_codes` and the four
+  `login_code_*` functions; `prune_otp_sends` back to its M4b body. pgTAP `m7i_removed` replaces `m7i_tg_login`.
+- Also on this branch: Docker images install with `--prefer-offline` (pnpm 12's supply-chain check needs metadata
+  `pnpm fetch` doesn't keep); pgTAP `m1_academic` test 45 no longer fails on Friday evenings.
+- Spec: the M7i plan in 30 is replaced by a REMOVED note; notes in 01, 02 and 10 updated.
 
 ### 2026-12-09 · M7i Telegram login code (plan + build, on top of M7f)
 - Owner chose option A: **staff** log in on `/login` with their phone and a 6-digit code from the bot; login +

@@ -678,67 +678,28 @@ Global "done when" for every milestone:
 > - The PGlite stand-in for `auth` gained `email_confirmed_at`, `encrypted_password`, `raw_app_meta_data` and
 >   `auth.sessions`.
 >
-> PROPOSED (M7i plan, 2026-12-09): **log in with a code from the Telegram bot**. ✅ Asked by the owner (option A of
-> three: staff, not students; students keep the M9 Mini App). Built on top of M7f; one PR.
-> - **`/login`** asks for the phone number only (any `+998` / `998` / `90 123 45 67` spelling, normalised by
->   `normalizePhone`). "Send code" → the bot sends a 6-digit code to the person's Telegram chat → they type it →
->   the normal Supabase session cookie. A 60-second resend timer. **`/login/password`** keeps login + password as a
->   fallback ("Log in with a password instead"): the super-admin and anyone not yet linked to the bot need it.
->   Sign-up is unchanged (login + password): a new owner has no membership yet, so the bot can't link them.
-> - **Who gets a code:** an account with an **active membership** whose live staff `telegram_links` row has that
->   phone. The phone on the link came from Telegram's own contact share (`contact.user_id === from.id`, 17), so it
->   is verified; `profiles.phone` (unverified since M7f) is never used. The code goes to every live chat of those
->   links (normally one). Bot linking is unchanged (17 "Bot linking").
-> - **Same answer for every number:** after "Send code" the form always moves to the code step and says "If this
->   number is linked to @bot, the code is on its way. Not linked yet? Open @bot, press Start and share your
->   number" with a `t.me` button. An unknown number, a number not linked yet and a linked one look the same.
-> - **Codes:** `crypto.randomInt`, 6 digits; stored only as HMAC-SHA-256 (`LOGIN_CODE_SECRET`, server only) of
->   `{row id}:{code}`, because a plain hash of a 6-digit code is cracked in a second. Valid 5 minutes, used once,
->   dead after 5 wrong tries (counted before the comparison, atomically). A new code ends the phone's older live
->   codes.
-> - **Limits per phone** (any phone, known or not): 1 code per 60 s and 5 per hour, checked under an advisory
->   lock so two quick clicks can't both pass.
-> - **Several accounts behind one number:** after the right code, a list of their logins to choose from; the choice
->   is sent with the code again (the code is used up only when a session is made).
-> - **Session:** `auth.admin.generateLink({ type: "magiclink" })` for the chosen account's hidden email (nothing is
->   mailed), then `verifyOtp({ token_hash })` on the server client sets the usual cookies.
-> - **Sending:** the web server calls the Bot API `sendMessage` itself (`TELEGRAM_BOT_TOKEN`, server only;
->   `TELEGRAM_API_ROOT` for the e2e fake), in the link's language, not through the outbox (no SMS fallback and no
->   5-second wait for a login code). The bot keeps **long polling** (17); there is no webhook, so there is no
->   `X-Telegram-Bot-Api-Secret-Token` to check. If the bot ever moves to a webhook, that route must check it.
-> - **Migration `m7i_tg_login`:** `private.login_codes` (phone, code hash, expiry, attempts, used, created; RLS on,
->   no grants) and four service-role-only functions: `login_code_issue`, `login_code_take`,
->   `login_code_accounts`, `login_code_use`; the daily `prune_otp_sends` job also drops codes older than a day.
->   The service-role allow-list (01) gains the two login server actions, for these functions and `generateLink`.
-> - **Tests:** pgTAP `m7i_tg_login` (limits, expiry, 5 tries, single use, only active memberships and live links,
->   anon/authenticated can't call the functions); unit tests for the code hash; E2E with a fake Bot API: a linked
->   teacher logs in by code; a wrong code; an unknown number gets the same screen. Other specs log in through
->   `/login/password`.
-> - Not in M7i: codes for students or parents on the website (M9 Mini App), removing passwords, per-IP limits.
+> REMOVED (M7i, 2026-12-11): the Telegram login code was built (#43) and then removed before merging: the owner
+> wants login + password only. Migration `m7i_removed` drops what `m7i_tg_login` added; the wider phone spellings
+> in `normalizePhone` stay.
 >
-> PROPOSED (M7j plan, 2026-12-11): **login + password is the main way in again; the phone is optional.** ✅ Asked by
-> the owner ("login + password, especially for people without a phone number"; Continue with Google is step 2,
-> M7k). Built on top of M7i; one PR.
-> - **`/login`** is login + password (M7f form). The Telegram code moves to **`/login/code`**, reached by "Log in with
->   a code from Telegram" under the form, shown only when the bot is set up here. The old **`/login/password`**
->   redirects to `/login` (with `next`), so saved links keep working.
+> PROPOSED (M7j plan, 2026-12-11; updated the same day when M7i was removed): **login + password only; the phone is
+> optional.** ✅ Asked by the owner ("login + password, especially for people without a phone number"; Continue
+> with Google is step 2, M7k). One PR.
+> - **`/login`** is login + password (M7f form). The old **`/login/password`** (M7i) redirects to `/login` (with
+>   `next`), so saved links keep working.
 > - **Password fields** get a show/hide button (new `PasswordField` pattern, on `/dev/ui`): log in, sign up and
 >   change password. Spaces around the login are trimmed (logins were already case-insensitive).
 > - **Sign-up:** the phone is **optional** ("Phone number (optional)"). Given, it must still be a valid E.164
->   number. Without one, the person can't link the staff bot (linking matches `profiles.phone`, 17) and so has no
->   Telegram code login; they use their password.
+>   number. Without one, the person can't link the staff bot (linking matches `profiles.phone`, 17).
 > - **Migration `m7j_optional_phone`:** `profiles.phone` drops `not null` (the E.164 check stays); the new-user
 >   trigger no longer raises `phone_required` (the login is still required). Nothing else reads the phone as
 >   required: the outbox `coalesce`s it, `/admin` centers skips an empty one, bot linking just finds no row.
-> - **Forgot password** gets a first option when the bot is set up: "Linked to @bot? Log in with a code from
->   Telegram, then set a new password" → `/login/code?next=/reset-password`. Staff still ask their owner; owners
->   write to uteach with their login (no longer "from the phone you signed up with").
+> - **Forgot password:** staff ask their owner; owners write to uteach with their login and center name (no longer
+>   "from the phone you signed up with").
 > - **Tests:** pgTAP `m7j_optional_phone` (an account without a phone gets a profile with a null phone; a bad phone
 >   is still refused; no login is still refused); e2e: sign up without a phone and log in on `/login`,
->   `/login/password` redirects, the show-password button; the m7i spec uses `/login/code`; every spec logs in on
->   `/login` again.
-> - Not in M7j: adding or changing your phone after sign-up (M7g "My profile"), Google sign-in (M7k), removing
->   the Telegram code.
+>   `/login/password` redirects, the show-password button, a bad phone is refused.
+> - Not in M7j: adding or changing your phone after sign-up (M7g "My profile"), Google sign-in (M7k).
 - [x] Owner/admin/teacher dashboards show the numbers defined in 20, verified against fixture data. (M7c: pgTAP `m7c_dashboards`, 41 checks on a fixture center with 2 branches: every owner number for all branches and each branch, an admin of one branch with and without permissions, both teachers, and refusals for other roles and centers; passes on real Postgres and PGlite. Owner Home checked in the browser on local data; screenshots at 1440/390.)
 - [ ] Prod: `docker compose up` on the VPS serves HTTPS; deploy from CI; worker and web restart automatically; daily DB backup verified by a restore test; error tracking receives a test error; an uptime alert reaches Telegram.
 - [ ] A full dry run with real data from a friendly center (import → a week of attendance → month-start charges → payments → reminders) is completed with no blocking bugs.

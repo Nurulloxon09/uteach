@@ -3,8 +3,8 @@ import { profilePhone } from "./db";
 import { createCenter, en, logIn, logOut, settled } from "./helpers";
 
 /**
- * M7j E2E (30-milestones M7j plan): login + password is on /login again and the phone is optional at sign-up; the
- * old /login/password address redirects; password fields can be shown.
+ * M7j E2E (30-milestones M7j plan): login + password on /login and the phone optional at sign-up; the old
+ * /login/password address redirects; password fields can be shown.
  */
 const OWNER = {
   name: "Nodira Nophone",
@@ -19,10 +19,10 @@ test.describe.serial("M7j password login", () => {
     expect(await profilePhone(OWNER.login)).toBeNull();
     await logOut(page);
 
-    // /login is the login + password form, with the Telegram code one link away.
+    // /login is the login + password form (no phone, no Telegram code since M7i was removed).
     await expect(page.getByRole("heading", { name: en.auth.login.title })).toBeVisible();
     await expect(page.getByLabel(en.auth.fields.username)).toBeVisible();
-    await expect(page.getByRole("link", { name: en.auth.code.withCode })).toBeVisible();
+    await expect(page.getByLabel(en.auth.fields.phone)).toHaveCount(0);
 
     await logIn(page, `  ${OWNER.login.toUpperCase()}  `, OWNER.password);
     await expect(page).toHaveURL(/\/en\/home$/);

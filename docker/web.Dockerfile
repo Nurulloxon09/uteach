@@ -14,7 +14,7 @@ ARG NEXT_PUBLIC_SUPABASE_URL
 ARG NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY
 ARG NEXT_PUBLIC_DEFAULT_COUNTRY=UZ
 ARG NEXT_PUBLIC_DEFAULT_TIMEZONE=Asia/Tashkent
-# The bot's username (Telegram settings, the login code step); optional.
+# The bot's username (Settings → Telegram link and QR code); optional.
 ARG NEXT_PUBLIC_TELEGRAM_BOT_USERNAME=
 ENV NEXT_TELEMETRY_DISABLED=1
 RUN pnpm --filter @uteach/web build

@@ -16,13 +16,6 @@ async function withDb<T>(fn: (sql: postgres.Sql) => Promise<T>): Promise<T> {
   }
 }
 
-/** What the bot does when someone shares their own contact (17): links the phone to every match. */
-export function linkTelegram(phone: string, telegramUserId: number, locale = "en"): Promise<void> {
-  return withDb(async (sql) => {
-    await sql`select count(*) from worker.link_contact(${telegramUserId}, ${telegramUserId}, ${phone}, ${locale})`;
-  });
-}
-
 /** Stops the hourly cron run of `generate_cycle_charges`, so only the test decides when it runs. */
 export function pauseCycleCron(): Promise<void> {
   return withDb(async (sql) => {
