@@ -8,11 +8,11 @@ FROM base AS build
 COPY pnpm-lock.yaml pnpm-workspace.yaml ./
 RUN pnpm fetch
 COPY . .
-RUN pnpm install --offline --frozen-lockfile
+RUN pnpm install --prefer-offline --frozen-lockfile
 # Bundles the workspace packages into apps/worker/dist and copies the receipt fonts to apps/worker/fonts.
 RUN pnpm --filter @uteach/worker build
 # Keep only production dependencies (grammY, postgres, @react-pdf/renderer, …) for the runtime.
-RUN pnpm install --offline --frozen-lockfile --prod --filter @uteach/worker...
+RUN pnpm install --prefer-offline --frozen-lockfile --prod --filter @uteach/worker...
 
 FROM node:24-alpine AS runtime
 ENV NODE_ENV=production
