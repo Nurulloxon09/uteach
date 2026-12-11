@@ -2,8 +2,8 @@ import { z } from "zod";
 
 /** Public env vars (inlined into the browser bundle by Next). */
 const publicSchema = z.object({
-  NEXT_PUBLIC_SUPABASE_URL: z.string().default(""),
-  NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: z.string().default(""),
+  NEXT_PUBLIC_SUPABASE_URL: z.url(),
+  NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: z.string().min(1),
   /** Country used to read phone numbers typed without a country code. */
   NEXT_PUBLIC_DEFAULT_COUNTRY: z.string().length(2).default("UZ"),
   /** Pre-selected time zone when creating a center. */
@@ -26,18 +26,14 @@ const publicSchema = z.object({
 });
 
 export const publicEnv = publicSchema.parse({
-  NEXT_PUBLIC_SUPABASE_URL: process.env.NEXT_PUBLIC_SUPABASE_URL || "",
-  NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY || "",
+  NEXT_PUBLIC_SUPABASE_URL: process.env.NEXT_PUBLIC_SUPABASE_URL,
+  NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY,
   NEXT_PUBLIC_DEFAULT_COUNTRY: process.env.NEXT_PUBLIC_DEFAULT_COUNTRY || undefined,
   NEXT_PUBLIC_DEFAULT_TIMEZONE: process.env.NEXT_PUBLIC_DEFAULT_TIMEZONE || undefined,
   NEXT_PUBLIC_TELEGRAM_BOT_USERNAME: process.env.NEXT_PUBLIC_TELEGRAM_BOT_USERNAME || undefined,
   NEXT_PUBLIC_CONTACT_TELEGRAM: process.env.NEXT_PUBLIC_CONTACT_TELEGRAM || undefined,
   NEXT_PUBLIC_SITE_INDEXABLE: process.env.NEXT_PUBLIC_SITE_INDEXABLE || undefined,
 });
-
-export const hasSupabaseConfig = Boolean(
-  publicEnv.NEXT_PUBLIC_SUPABASE_URL && publicEnv.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY,
-);
 
 /** Server-only env vars. Read lazily so the browser bundle never touches them. */
 export function serverEnv() {
@@ -65,9 +61,12 @@ export function serverEnv() {
 }
 
 /**
- * The secret (service-role) key for /admin (01: super-admin pages are on the service-role allow-list). Read on its
- * own so /admin doesn't need the SMS hook's settings. Null when it isn't set: /admin then says so.
+ * The secret (service-role) key. Read on its own so its users don't need the SMS hook's settings. Allowed only where
+ * 01 lists the service role: /admin and the sign-up server action (M7f). Null when it isn't set.
  */
-export function adminSecretKey(): string | null {
+export function serviceSecretKey(): string | null {
   return process.env.SUPABASE_SECRET_KEY || null;
 }
+
+/** The secret key for /admin (null: /admin says it isn't set up). */
+export const adminSecretKey = serviceSecretKey;

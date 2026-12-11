@@ -153,6 +153,50 @@ Status values: ☐ not started · ◐ in progress · ☑ done (all "done when" i
 
 ## Log
 
+### 2026-12-11 · M7i removed (Telegram login code)
+- The owner doesn't want the Telegram login code: login + password (M7f) is the only way in. Removed before #43
+  merged: `/login/code` and the code form, the server actions, `lib/login-code`, `loginCodeEnv` and
+  `LOGIN_CODE_SECRET` / the web's `TELEGRAM_BOT_TOKEN` (env examples, compose, CI), the m7i e2e spec and its
+  catalog keys; `/login` is the login + password form again. Kept: the `normalizePhone` spellings and the bot
+  username build arg (Settings → Telegram uses it).
+- Migration `m7i_removed` (the M7i migration is left as it was): drops `private.login_codes` and the four
+  `login_code_*` functions; `prune_otp_sends` back to its M4b body. pgTAP `m7i_removed` replaces `m7i_tg_login`.
+- Also on this branch: Docker images install with `--prefer-offline` (pnpm 12's supply-chain check needs metadata
+  `pnpm fetch` doesn't keep); pgTAP `m1_academic` test 45 no longer fails on Friday evenings.
+- Spec: the M7i plan in 30 is replaced by a REMOVED note; notes in 01, 02 and 10 updated.
+
+### 2026-12-09 · M7i Telegram login code (plan + build, on top of M7f)
+- Owner chose option A: **staff** log in on `/login` with their phone and a 6-digit code from the bot; login +
+  password moved to `/login/password`. Students and parents still have no website login (M9 Mini App).
+- Migration `m7i_tg_login`: `private.login_codes` and the service-role functions `login_code_issue` (60 s / 5 an
+  hour per phone, older codes end, returns the live staff chats), `login_code_take` (counts the try first, 5 max),
+  `login_code_accounts`, `login_code_use`; the daily `prune_otp_sends` drops day-old codes.
+- Server actions `sendLoginCodeAction` / `verifyLoginCodeAction`: HMAC-SHA-256 of `{id}:{code}` under
+  `LOGIN_CODE_SECRET`, `sendMessage` straight from the web server, the same code step for every number, an account
+  picker when one phone opens several accounts, the session from `generateLink` + `verifyOtp`.
+- `normalizePhone` now also reads `0…`, `8…` and `00…` spellings (only when the number isn't valid as typed).
+- Docker: the web image gets `NEXT_PUBLIC_TELEGRAM_BOT_USERNAME` at build, and `TELEGRAM_BOT_TOKEN` and
+  `LOGIN_CODE_SECRET` at run time.
+- Tests: pgTAP `m7i_tg_login` (36 checks, PGlite and local Supabase); `login-code.test.ts`; more phone spellings;
+  e2e `m7i-tg-login.spec.ts` against a fake Bot API (3 tests, pass locally). Other specs log in on
+  `/login/password`; the m4 spec now sees the bot link because the e2e sets a bot username.
+- Decisions: `PROPOSED (M7i plan)` in 30, notes in 01, 02 and 10.
+- Known gaps: the full e2e suite wasn't run locally (it resets the DB, which holds the owner's dev data); CI runs
+  it. No per-IP limit on codes yet.
+
+### 2026-10-29 · M7f username login built
+- Migration `m7f_username_login`: `profiles.username` (existing accounts `u` + phone digits, with the matching hidden
+  Auth email), phone no longer unique, the trigger reads the login from the Auth email, `accept_invite` without the
+  phone check, `set_member_password`, `admin_set_password`, `member_logins`, `admin_center_logins`.
+- Sign-up creates the account on the server (service role; public Auth sign-ups off); log in with login +
+  password; the forgot-password page explains owner / uteach resets; Staff → Set new password (owners); /admin
+  support view → Set new password; account menu → Change password. `/verify` removed.
+- Tests: pgTAP `m7f_username_login`; `packages/core` `login.test.ts`; every e2e spec logs in by login; the m0 e2e
+  covers change password, case-insensitive login, the forgot page, a taken login and the owner's reset.
+- Known gaps: e2e not run locally (Playwright browsers missing, offline); CI runs them. `m1_academic` test 36 failed
+  on Thursdays (it ordered the next Wednesday and Friday by date); fixed to compare them by id. The hosted project needs sign-ups off, the email
+  provider on and `supabase db push`: owner's yes first.
+
 ### 2026-10-28 · M7f plan: username login
 - The owner asked for login name + password instead of phone, everyone picking their own login, no SMS. Plan in
   `30-milestones.md` (M7f) and the auth note in 10: hidden Auth email per login, server-side sign-up, phone kept

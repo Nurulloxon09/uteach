@@ -344,7 +344,8 @@ select pg_temp.put('makeup2', public.create_makeup_lesson(
   p_for_lesson_id => pg_temp.id('fri'))::text);
 select pg_temp.as_admin();
 select is(
-  (select string_agg(is_billable::text, ',' order by starts_at) from public.lessons
+  -- Wednesday first, whatever today's weekday (the next Friday can come before the next Wednesday).
+  (select string_agg(is_billable::text, ',' order by id = pg_temp.id('fri')) from public.lessons
    where id in (pg_temp.id('wed'), pg_temp.id('fri'))),
   'false,true', 'a center-fault cancellation is not billable; another cancellation still counts'
 );
@@ -407,9 +408,12 @@ select is(
   (select count(*)::int from public.lessons where id in (pg_temp.id('fri'), pg_temp.id('sub'), pg_temp.id('mon'))),
   3, 'cancelled, substituted and moved lessons survive the rule edit'
 );
+-- Counted from tomorrow: on a Friday evening today's lesson has already started, so it is not regenerated.
 select is(
-  (select count(*)::int from public.lessons where rule_id = pg_temp.id('rule_fri') and starts_at > now()),
-  pg_temp.days(array[5]), 'no Friday is lost or doubled by the edit'
+  (select count(*)::int from public.lessons
+   where rule_id = pg_temp.id('rule_fri') and local_date > pg_temp.d('today')),
+  pg_temp.days(array[5]) - (extract(isodow from pg_temp.d('today'))::int = 5)::int,
+  'no Friday is lost or doubled by the edit'
 );
 
 -- Removing a rule: future untouched lessons go, the rule ends (it has history).
