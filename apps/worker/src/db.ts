@@ -84,6 +84,12 @@ export type PaymentsSummary = {
   payments: { paymentId: string; paidAt: string; amount: string; receiptNo: string }[];
 };
 
+export type BranchContact = {
+  branch_name: string;
+  address: string | null;
+  phone: string | null;
+};
+
 export type ReceiptData = {
   paymentId: string;
   receiptNo: string;
@@ -149,6 +155,10 @@ export function workerDb(sql: Sql) {
       sql<LinkRow[]>`
         select * from worker.link_contact(${telegramUserId}::bigint, ${chatId}::bigint, ${phone}, ${locale})
       `.then((r) => [...r]),
+    refreshLinks: (telegramUserId: number) =>
+      sql<LinkRow[]>`
+        select * from worker.refresh_links(${telegramUserId}::bigint)
+      `.then((r) => [...r]),
     unlink: async (telegramUserId: number) =>
       (await sql<{ n: number }[]>`select worker.unlink(${telegramUserId}::bigint) as n`)[0]!.n,
     setLocale: async (telegramUserId: number, locale: string) => {
@@ -189,6 +199,10 @@ export function workerDb(sql: Sql) {
         await sql<{ s: ScoreCard[] }[]>`
           select worker.bot_scores(${telegramUserId}::bigint, ${studentId}) as s`
       )[0]!.s,
+    contacts: (telegramUserId: number, centerId: string) =>
+      sql<BranchContact[]>`
+        select * from worker.bot_contacts(${telegramUserId}::bigint, ${centerId})
+      `.then((r) => [...r]),
     receiptData: async (paymentId: string, telegramUserId: number | null = null) =>
       (
         await sql<{ r: ReceiptData }[]>`

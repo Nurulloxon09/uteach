@@ -667,6 +667,22 @@ Global "done when" for every milestone:
 >   `supabase config push`), then `supabase db push`. Asked before doing it.
 > - Not in M7f: changing your login, sign-in by phone, SMS anywhere in auth (the Eskiz SMS for parents stays M4),
 >   a CAPTCHA on sign-up (until abuse is seen; the server action keeps Supabase's per-IP limits).
+
+> PROPOSED (M7h plan, 2026-11-06): **bot polish.** ✅ Asked by the owner ("make the bot better"), before the dry run puts
+> it in front of real parents. Details in 17 (M7h, as built).
+> - **Screens change in place** instead of each tap sending a new message; text gets structure (Telegram HTML).
+> - **Home at a glance:** each child's next lesson and balance. **Child tabs**, **paging** (schedule by week, attendance by
+>   month) and **Contacts**.
+> - **Alerts carry a button** to the screen they are about.
+> - **Telegram's own surfaces:** `/` commands and descriptions in uz/ru/en.
+> - **Fixes:** `/start` no longer asks a linked user for the language; a center's deep link works for someone already
+>   linked; new centers and roles join without sharing the contact again (`worker.refresh_links`); staff who blocked the
+>   bot can link again; a guardian with no active students no longer hits an error; an unknown number keeps the button.
+> - **Database:** two `worker.*` functions (`refresh_links`, `bot_contacts`), no new tables.
+> - **Tests:** `bot.test.ts` (flows on a fake Bot API and an in-memory database, so they run in `pnpm test`),
+>   `screens.test.ts`, `sender.test.ts`, `profile.test.ts`, pgTAP `m7h_bot`, additions to the worker integration test.
+> - Not in M7h: the Pay button (M8), Mini App and the score chart (M9), lead enquiry from the bot (M13), parents messaging
+>   the center, per-topic mute, concurrent update handling.
 - [x] Owner/admin/teacher dashboards show the numbers defined in 20, verified against fixture data. (M7c: pgTAP `m7c_dashboards`, 41 checks on a fixture center with 2 branches: every owner number for all branches and each branch, an admin of one branch with and without permissions, both teachers, and refusals for other roles and centers; passes on real Postgres and PGlite. Owner Home checked in the browser on local data; screenshots at 1440/390.)
 - [ ] Prod: `docker compose up` on the VPS serves HTTPS; deploy from CI; worker and web restart automatically; daily DB backup verified by a restore test; error tracking receives a test error; an uptime alert reaches Telegram.
 - [ ] A full dry run with real data from a friendly center (import → a week of attendance → month-start charges → payments → reminders) is completed with no blocking bugs.

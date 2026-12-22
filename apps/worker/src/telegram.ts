@@ -1,23 +1,35 @@
-import { GrammyError, HttpError, InputFile, type Api } from "grammy";
+import { GrammyError, HttpError, InlineKeyboard, InputFile, type Api } from "grammy";
 
 /**
  * Sending to Telegram (17): what the sender needs from the Bot API, how errors are read, and the rate limits
  * (~25 messages/s overall, 1/s per chat; a 429 waits `retry_after`).
  */
+export type TelegramButton = { text: string; data: string };
+
 export type TelegramSender = {
-  sendMessage(chatId: string, text: string): Promise<string>;
-  sendDocument(chatId: string, file: Buffer, filename: string, caption: string): Promise<string>;
+  sendMessage(chatId: string, text: string, button?: TelegramButton): Promise<string>;
+  sendDocument(
+    chatId: string,
+    file: Buffer,
+    filename: string,
+    caption: string,
+    button?: TelegramButton,
+  ): Promise<string>;
 };
+
+const markup = (button?: TelegramButton) =>
+  button ? { reply_markup: new InlineKeyboard().text(button.text, button.data) } : {};
 
 export function telegramSender(api: Api): TelegramSender {
   return {
-    async sendMessage(chatId, text) {
-      const message = await api.sendMessage(chatId, text);
+    async sendMessage(chatId, text, button) {
+      const message = await api.sendMessage(chatId, text, markup(button));
       return String(message.message_id);
     },
-    async sendDocument(chatId, file, filename, caption) {
+    async sendDocument(chatId, file, filename, caption, button) {
       const message = await api.sendDocument(chatId, new InputFile(file, filename), {
         caption: caption.slice(0, 1024),
+        ...markup(button),
       });
       return String(message.message_id);
     },

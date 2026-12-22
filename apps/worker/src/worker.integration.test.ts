@@ -219,6 +219,11 @@ describe.skipIf(!enabled)("worker with a fake Telegram API", () => {
     const sent = fake.sentTo(parentId).slice(before);
     expect(sent).toHaveLength(1);
     expect(sent[0]!.text).toContain("Ali Valiyev: пропуск занятия IELTS-2");
+    // The button under it opens the child's attendance in a new message, leaving the alert in place.
+    expect(sent[0]!.replyMarkup).toContain(`n:a:${ctx.student}`);
+    await bot.handleUpdate(press(parentId, `n:a:${ctx.student}`));
+    expect(fake.sentTo(parentId).at(-1)?.method).toBe("sendMessage");
+    expect(fake.sentTo(parentId).at(-1)?.text).toContain("Ali Valiyev · посещаемость");
     const [row] = await admin<{ status: string; channel: string }[]>`
       select status::text, channel::text from public.notification_outbox
       where center_id = ${ctx.center} and template_key = 'absence_alert'`;
@@ -313,6 +318,7 @@ describe.skipIf(!enabled)("worker with a fake Telegram API", () => {
     expect(sent).toHaveLength(1);
     expect(sent[0]!.method).toBe("sendDocument");
     expect(sent[0]!.text).toContain(r.receiptNo);
+    expect(sent[0]!.replyMarkup).toContain(`n:p:${ctx.student}`);
 
     await bot.handleUpdate(press(parentId, `r:${r.paymentId}`));
     expect(fake.sentTo(parentId).at(-1)?.method).toBe("sendDocument");

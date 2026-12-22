@@ -2,9 +2,14 @@ import { EskizError, type SmsProvider } from "@uteach/adapters";
 import { pickChannel } from "@uteach/core";
 import { renderTemplate } from "@uteach/i18n/notifications";
 import type { OutboxJob, WorkerDb } from "./db";
-import { todayIn, toLocale } from "./i18n";
+import { todayIn, toLocale, translator } from "./i18n";
 import { receiptPdf } from "./receipt";
-import { classifyTelegramError, type RateLimiter, type TelegramSender } from "./telegram";
+import {
+  classifyTelegramError,
+  type RateLimiter,
+  type TelegramButton,
+  type TelegramSender,
+} from "./telegram";
 
 /**
  * The outbox sender (17): claim due rows, choose the channel, render the text, send, record the result.
@@ -27,11 +32,42 @@ export type TickResult = {
   skipped: number;
 };
 
+/** The bot screen a message leads to (17, M7h). Broadcasts and staff alerts have none. */
+const MENU_ITEM: Record<string, { item: string; label: string }> = {
+  absence_alert: { item: "a", label: "bot.menuAttendance" },
+  late_alert: { item: "a", label: "bot.menuAttendance" },
+  lesson_cancelled: { item: "s", label: "bot.menuSchedule" },
+  lesson_moved: { item: "s", label: "bot.menuSchedule" },
+  lesson_added: { item: "s", label: "bot.menuSchedule" },
+  charge_created: { item: "p", label: "bot.menuPayments" },
+  payment_reminder: { item: "p", label: "bot.menuPayments" },
+  payment_due_soon: { item: "p", label: "bot.menuPayments" },
+  payment_received: { item: "p", label: "bot.menuPayments" },
+  score_posted: { item: "x", label: "bot.menuScores" },
+};
+
+/**
+ * A button under the message: `n:{item}:{id}`, where the id is the student when the row or payload knows them. Lesson
+ * alerts to guardians don't, so they carry the center and the bot asks which child if there are several.
+ */
+export function menuButton(job: OutboxJob): TelegramButton | undefined {
+  const target = MENU_ITEM[job.template_key];
+  if (!target || job.membership_id) return undefined;
+  const payloadStudent = job.payload.studentId;
+  const id =
+    job.student_id ?? (typeof payloadStudent === "string" ? payloadStudent : job.center_id);
+  return {
+    text: translator(toLocale(job.locale))(target.label),
+    data: `n:${target.item}:${id}`,
+  };
+}
+
 export function createSender(deps: SenderDeps) {
   const log = deps.log ?? ((line) => console.info(line));
 
   async function sendTelegram(job: OutboxJob, chatId: string, text: string): Promise<string> {
     await deps.limiter.take(chatId);
+    const button = menuButton(job);
     const paymentId = job.payload.paymentId;
     if (job.template_key === "payment_received" && typeof paymentId === "string") {
       let pdf: Buffer | null = null;
@@ -43,10 +79,10 @@ export function createSender(deps: SenderDeps) {
       if (pdf) {
         const data = job.payload.receiptNo;
         const name = `${typeof data === "string" ? data : "receipt"}.pdf`;
-        return deps.telegram.sendDocument(chatId, pdf, name, text);
+        return deps.telegram.sendDocument(chatId, pdf, name, text, button);
       }
     }
-    return deps.telegram.sendMessage(chatId, text);
+    return deps.telegram.sendMessage(chatId, text, button);
   }
 
   async function process(job: OutboxJob, result: TickResult): Promise<void> {

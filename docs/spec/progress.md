@@ -153,6 +153,20 @@ Status values: ☐ not started · ◐ in progress · ☑ done (all "done when" i
 
 ## Log
 
+### 2026-11-06 · M7h bot polish
+- The owner asked to make the bot better. Plan and decisions in `30-milestones.md` (M7h) and 17 (M7h, as built).
+- Worker: screens change in place (HTML, `screens.ts`), home with each child's next lesson and balance, child tabs,
+  paging, Contacts, alert buttons (`n:{item}:{id}`), `/` commands and descriptions in uz/ru/en (`profile.ts`).
+- Fixes found while reading the code: `/start` asked a linked user for the language every time; a center's deep link
+  did nothing for someone already linked (against 17); a guardian with no active students got an empty message and an
+  error; staff who blocked the bot and came back were never asked for their contact; a stale button press aborted its
+  handler; the error reply ignored the chosen language.
+- Migration `m7h_bot`: `worker.refresh_links`, `worker.bot_contacts`. pgTAP `m7h_bot` (24 checks).
+- Test fix: `m1_academic` failed on Fridays after the 18:00 lesson (it counted by `starts_at > now()`, now by day); the
+  Thursday fix to test 36 is copied from M7f, which isn't merged yet.
+- Known gaps: not yet tried on a real phone (needs Docker for the local database and the dev bot token); the worker
+  integration test runs only in CI's database job.
+
 ### 2026-10-28 · M7f plan: username login
 - The owner asked for login name + password instead of phone, everyone picking their own login, no SMS. Plan in
   `30-milestones.md` (M7f) and the auth note in 10: hidden Auth email per login, server-side sign-up, phone kept

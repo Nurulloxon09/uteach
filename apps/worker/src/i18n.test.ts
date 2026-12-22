@@ -1,7 +1,15 @@
 import { locales } from "@uteach/i18n";
 import en from "@uteach/i18n/messages/en.json";
 import { describe, expect, it } from "vitest";
-import { addDays, formatTime, localeFromTelegram, todayIn, translator } from "./i18n";
+import {
+  addDays,
+  formatMonth,
+  formatTime,
+  localeFromTelegram,
+  monthStart,
+  todayIn,
+  translator,
+} from "./i18n";
 import { receiptView } from "./receipt";
 
 const values = {
@@ -22,6 +30,11 @@ const values = {
   target: "7.0",
   gap: "0.5",
   list: "6.0 · 6.5↑",
+  when: "Today",
+  time: "18:00",
+  group: "IELTS-2",
+  month: "October 2026",
+  minutes: 15,
 };
 
 function keys(node: unknown, prefix: string): string[] {
@@ -60,6 +73,14 @@ describe("dates", () => {
     expect(todayIn("Asia/Tashkent", at)).toBe("2026-10-14");
     expect(formatTime(at, "Asia/Tashkent")).toBe("01:30");
     expect(addDays("2026-10-28", 6)).toBe("2026-11-03");
+  });
+
+  it("months start on the 1st, across years and from any day", () => {
+    expect(monthStart("2026-10-31")).toBe("2026-10-01");
+    expect(monthStart("2026-03-31", -1)).toBe("2026-02-01");
+    expect(monthStart("2026-01-15", -1)).toBe("2025-12-01");
+    expect(monthStart("2026-12-15", 1)).toBe("2027-01-01");
+    expect(formatMonth("2026-10-31", "en")).toBe("October 2026");
   });
 });
 

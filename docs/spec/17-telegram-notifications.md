@@ -130,6 +130,36 @@ returning *;
 > Telegram accepted a message but before `mark_sent` sends it again after stale recovery (dedupe covers queueing,
 > not delivery).
 
+> PROPOSED (M7h, as built): the bot is **one screen that changes in place**: a button press edits the message it sits
+> on (`editMessageText`, Telegram HTML; names are escaped), so the chat doesn't fill up with old menus. Commands and
+> alert buttons send a new message; anything that can't be edited falls back to a new message too.
+> - **Home** (`/menu`, Back): for each child in the active center the next lesson (not cancelled, not finished, up to
+>   14 days ahead) and the balance, then the buttons. Adds **📞 Contacts**: the branches of the user's students in that
+>   center, with what they filled in (`worker.bot_contacts`).
+> - **Items:** the child picker stays for several children, and each screen then has tabs to switch child (first names,
+>   full names when those would look the same). Schedule pages by 7 days, up to 8 weeks ahead, grouped by day with
+>   cancelled lessons struck through. Attendance pages by month, up to 12 months back, with the rate and counts first and
+>   the minutes late on each mark.
+> - **Alerts carry a button** to the screen they are about: `absence_alert`, `late_alert` → attendance;
+>   `lesson_cancelled`, `lesson_moved`, `lesson_added` → schedule; `charge_created`, `payment_reminder`,
+>   `payment_due_soon`, `payment_received` → payments; `score_posted` → scores. Callback `n:{item}:{id}`: the student
+>   when the row or payload knows them, else the center (the bot then asks which child). It moves the active center to
+>   the alert's. Broadcasts and staff alerts have no button.
+> - **Linking:** `/start` goes home if linked and straight to the contact if the language is already chosen; the language
+>   is asked once. A center's deep link now also applies to someone already linked (the spec above always said it sets
+>   the active center). `/start`, `/menu`, typed text and Settings first run `worker.refresh_links`: the phone on a live
+>   link was verified when shared, so a center, student or staff role added later joins without sharing it again. Someone
+>   who unlinked or blocked the bot has no live link, so a refresh never links them back. An unknown number keeps the
+>   contact button for another try. A guardian with no active students gets a clear reply (it used to be an empty message
+>   and an error). Whether someone is staff comes from their links, not the session.
+> - **Telegram's own surfaces:** the worker sets the `/` command list (`/menu`, `/schedule`, `/attendance`, `/payments`,
+>   `/scores`, `/settings`, `/help`), the description and the short description per language at start, writing only what
+>   differs because Telegram limits these calls. Languages we don't have get Uzbek, as the bot does.
+> - **Errors:** a button press too old to answer still does its work; a button the bot no longer knows goes home; the
+>   error reply uses the language the user chose.
+> - Not changed: the sender and its rules, notification texts (plain text, centers can edit them), updates handled one
+>   at a time (a slow receipt delays the next update; concurrency waits until that's a measured problem).
+
 ## SMS fallback (Eskiz)
 
 > PROPOSED: which templates fall back to SMS, broadcasts by SMS only when chosen, a per-center monthly SMS cap. Canvas: Eskiz adapter, approved templates, OTP.
