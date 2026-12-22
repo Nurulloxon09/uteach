@@ -52,6 +52,23 @@ Inline keyboard. A parent with several children picks a child first.
 - ⚙️ **Settings**: language, unlink.
 - 🟨 "Open app" button → Mini App (M9).
 
+> PROPOSED (M7l, as built): **the bot is Tartib.** The owner renamed the product and asked for "full features" and the
+> logo's purple (`#4F46E5`, orange `#F59E0B`). Only the bot is renamed; the web app still says uteach.
+> - **Where the purple is:** Telegram has no chat colour for bots and its buttons can only be blue, green or red. So it
+>   is in the profile picture, the banner over the first message, the report and the receipt's center name and amount
+>   (`accent`, Telegram only: the web app's 80 mm receipt stays black for thermal printers). All in `brand.ts` and
+>   `cards.ts`, SVG drawn as PNG with `@resvg/resvg-js` (01).
+> - **📈 Report** (`/report`, `m:r`, `s:r:{student}:{page}`): a child's month as one picture: attendance rate and counts,
+>   the newest exam with its target and last five totals. Pages by month like Attendance; a past month shows only results
+>   known by its end. No money on it, because parents forward it. On demand; sending it by itself every month waits for M14.
+> - **🗓 Staff day** (`/today`, `t:{days}`): staff who linked see today's lessons with what is marked and what is not, up
+>   to 6 days ahead. `worker.bot_staff_day` applies 03 from the linked membership: owner = center, admin = their
+>   branches, teacher = their own lessons and never money; payments need `payments` or `billing`, debts `billing`; a
+>   disabled member gets nothing. Still no data entry in the bot. This replaces "staff have no menu" (M4 plan).
+> - **Risk to know:** staff link by the phone on their profile, which sign-up no longer verifies (M7f). A mistyped phone
+>   that belongs to someone else would let that person link as staff and, for an owner, see the money totals.
+> - **Setup:** `pnpm --filter @uteach/worker brand` sets the bot's name and picture once.
+
 ## Bot for staff
 
 > PROPOSED: the alert list and "no data-entry flows in the bot". Canvas: staff alerts.

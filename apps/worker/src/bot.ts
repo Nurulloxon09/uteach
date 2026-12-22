@@ -4,13 +4,16 @@ import {
   GrammyError,
   InlineKeyboard,
   InputFile,
+  InputMediaBuilder,
   Keyboard,
   type BotConfig,
   type Context,
 } from "grammy";
+import { reportCard, welcomeBanner } from "./cards";
 import type { BotState, SubjectRow, WorkerDb } from "./db";
 import {
   addDays,
+  formatMonth,
   localeFromTelegram,
   monthStart,
   todayIn,
@@ -19,7 +22,7 @@ import {
   type Translate,
 } from "./i18n";
 import { receiptPdf } from "./receipt";
-import { scoresText } from "./scores";
+import { cardUntil, scoresText } from "./scores";
 import {
   attendanceText,
   contactsText,
@@ -28,15 +31,17 @@ import {
   nextLesson,
   paymentsText,
   scheduleText,
+  staffDayText,
   tabNames,
   titled,
 } from "./screens";
 
 /**
- * The uteach bot for students and parents (17): /start → language → share contact → linked to every matching
+ * The Tartib bot for students and parents (17): /start → language → share contact → linked to every matching
  * student, guardian and staff member across centers; then one screen that changes in place: home (each child's next
  * lesson and balance), schedule, attendance, payments, scores and contacts, with child tabs and a center switcher
- * when needed, and settings. Staff only get alerts.
+ * when needed, a monthly report picture and settings. Staff get alerts and their day (lessons, and money if their role
+ * may see it).
  * Every read goes through `worker.*` functions scoped to the Telegram user's own links.
  */
 export type BotDeps = {
@@ -44,12 +49,13 @@ export type BotDeps = {
   log?: (line: string) => void;
 };
 
-type Item = "s" | "a" | "p" | "x";
+type Item = "s" | "a" | "p" | "x" | "r";
 const ITEM_COMMANDS: Record<string, Item> = {
   schedule: "s",
   attendance: "a",
   payments: "p",
   scores: "x",
+  report: "r",
 };
 
 /** How far the paging buttons go: 8 weeks ahead, 12 months back. The home screen looks 2 weeks ahead. */
@@ -57,6 +63,7 @@ const SCHEDULE_WEEKS = 8;
 const ATTENDANCE_MONTHS = 12;
 const GLANCE_DAYS = 14;
 const TABS_PER_ROW = 3;
+const STAFF_DAYS = 7;
 
 type Paging = { prev: number | null; next: number | null };
 
@@ -89,7 +96,9 @@ export function createBot(token: string, deps: BotDeps, config?: BotConfig<Conte
   async function show(ctx: Context, text: string, keyboard?: InlineKeyboard) {
     const options = { parse_mode: "HTML" as const, reply_markup: keyboard };
     const query = ctx.callbackQuery;
-    if (query?.message && !query.data?.startsWith("n:")) {
+    // A picture can't turn into a text, so a report stays in the chat and the next screen comes under it.
+    const picture = Boolean(query?.message && "photo" in query.message && query.message.photo);
+    if (query?.message && !picture && !query.data?.startsWith("n:")) {
       try {
         await ctx.editMessageText(text, options);
         return;
@@ -101,6 +110,32 @@ export function createBot(token: string, deps: BotDeps, config?: BotConfig<Conte
     await ctx.reply(text, options);
   }
 
+  /** Shows a picture: paging and child tabs under a report change that report, anything else sends a new one. */
+  async function showPicture(
+    ctx: Context,
+    image: Buffer,
+    caption: string,
+    keyboard: InlineKeyboard,
+  ) {
+    const file = new InputFile(image, "tartib.png");
+    const message = ctx.callbackQuery?.message;
+    if (message && "photo" in message && message.photo) {
+      try {
+        await ctx.editMessageMedia(InputMediaBuilder.photo(file, { caption }), {
+          reply_markup: keyboard,
+        });
+        return;
+      } catch (e) {
+        if (!(e instanceof GrammyError) || e.error_code !== 400) throw e;
+        if (/message is not modified/i.test(e.description)) return;
+      }
+    }
+    await ctx.replyWithPhoto(new InputFile(image, "tartib.png"), {
+      caption,
+      reply_markup: keyboard,
+    });
+  }
+
   function languagePicker() {
     const keyboard = new InlineKeyboard();
     for (const l of locales) keyboard.text(translator(l)(`locale.${l}`), `l:${l}`);
@@ -110,6 +145,19 @@ export function createBot(token: string, deps: BotDeps, config?: BotConfig<Conte
   async function askLanguage(ctx: Context) {
     const header = locales.map((l) => translator(l)("bot.chooseLanguage")).join(" · ");
     await show(ctx, esc(header), languagePicker());
+  }
+
+  /** The first message a new user sees: the purple banner with the language picker under it. */
+  async function welcome(ctx: Context, tu: Turn) {
+    let banner: Buffer;
+    try {
+      banner = welcomeBanner(tu.t);
+    } catch (e) {
+      log(`[bot] banner failed, sending text only: ${String(e)}`);
+      return askLanguage(ctx);
+    }
+    const header = locales.map((l) => translator(l)("bot.chooseLanguage")).join(" · ");
+    await showPicture(ctx, banner, header, languagePicker());
   }
 
   async function askContact(ctx: Context, tu: Turn, key = "bot.shareContact") {
@@ -125,7 +173,7 @@ export function createBot(token: string, deps: BotDeps, config?: BotConfig<Conte
   async function route(ctx: Context, tu: Turn, linked: boolean) {
     if (linked) return showMenu(ctx, tu);
     if (tu.state.locale) return askContact(ctx, tu);
-    return askLanguage(ctx);
+    return welcome(ctx, tu);
   }
 
   /** The user's students in the active center (all of them when there is only one center). */
@@ -154,10 +202,31 @@ export function createBot(token: string, deps: BotDeps, config?: BotConfig<Conte
     const staff = [
       ...new Set(links.filter((l) => l.subject === "staff").map((l) => l.center_name)),
     ];
-    const text = staff.length
-      ? t("bot.staffLinked", { centers: staff.join(", ") })
-      : t("bot.linkedNoStudents");
-    await show(ctx, esc(text), new InlineKeyboard().text(t("bot.menuSettings"), "m:o"));
+    if (staff.length) return showStaffDay(ctx, tu, 0);
+    await show(
+      ctx,
+      esc(t("bot.linkedNoStudents")),
+      new InlineKeyboard().text(t("bot.menuSettings"), "m:o"),
+    );
+  }
+
+  /** Staff: a day's lessons in each of their centers, today up to six days ahead. */
+  async function showStaffDay(ctx: Context, tu: Turn, offset: number) {
+    const { t } = tu;
+    const days = await db.staffDay(tu.uid, offset);
+    const keyboard = new InlineKeyboard();
+    if (days.length > 0) {
+      if (offset > 0) keyboard.text(t("bot.dayPrev"), `t:${offset - 1}`);
+      if (offset < STAFF_DAYS - 1) keyboard.text(t("bot.dayNext"), `t:${offset + 1}`);
+      keyboard.row().text(t("bot.refresh"), `t:${offset}`);
+    }
+    keyboard.text(t("bot.menuSettings"), "m:o");
+    // Someone who is also a parent has a menu to go back to.
+    if ((await db.subjects(tu.uid)).length > 0) keyboard.row().text(t("bot.back"), "m:menu");
+    const text = days.length
+      ? staffDayText(days, offset, new Date(), tu.locale, t)
+      : esc(t("bot.staffInactive"));
+    await show(ctx, text, keyboard);
   }
 
   async function showMenu(ctx: Context, tu: Turn) {
@@ -174,9 +243,14 @@ export function createBot(token: string, deps: BotDeps, config?: BotConfig<Conte
       .text(tu.t("bot.menuPayments"), "m:p")
       .text(tu.t("bot.menuScores"), "m:x")
       .row()
+      .text(tu.t("bot.menuReport"), "m:r")
       .text(tu.t("bot.menuContacts"), "m:k")
+      .row()
       .text(tu.t("bot.menuSettings"), "m:o");
-    if (sc.centers.length > 1) keyboard.row().text(tu.t("bot.menuCenter"), "m:c");
+    if (sc.centers.length > 1) keyboard.text(tu.t("bot.menuCenter"), "m:c");
+    if ((await db.refreshLinks(tu.uid)).some((l) => l.subject === "staff")) {
+      keyboard.row().text(tu.t("bot.menuToday"), "t:0");
+    }
     const center = sc.centers.find((c) => c.id === sc.active)!;
     const header = sc.centers.length > 1 ? tu.t("bot.centerChosen", { center: center.name }) : null;
     const now = new Date();
@@ -311,6 +385,28 @@ export function createBot(token: string, deps: BotDeps, config?: BotConfig<Conte
       );
       return;
     }
+    if (item === "r") {
+      const month = clamp(page, 1 - ATTENDANCE_MONTHS, 0);
+      const from = monthStart(today, month);
+      const to = month === 0 ? today : addDays(monthStart(today, month + 1), -1);
+      await ctx.replyWithChatAction("upload_photo").catch(() => undefined);
+      const [marks, scores] = await Promise.all([
+        db.attendance(tu.uid, id, from, to),
+        db.scores(tu.uid, id),
+      ]);
+      // An older month shows the results known by its end, not today's.
+      const known = scores.map((c) => cardUntil(c, to));
+      await showPicture(
+        ctx,
+        reportCard({ subject, month: from, marks, scores: known }, locale, t),
+        t("bot.reportCaption", { student: subject.student_name, month: formatMonth(from, locale) }),
+        itemKeyboard(t, item, subject, siblings, {
+          prev: month > 1 - ATTENDANCE_MONTHS ? month - 1 : null,
+          next: month < 0 ? month + 1 : null,
+        }),
+      );
+      return;
+    }
     const summary = await db.payments(tu.uid, id);
     const receipts = new InlineKeyboard();
     for (const p of summary.payments) {
@@ -359,6 +455,14 @@ export function createBot(token: string, deps: BotDeps, config?: BotConfig<Conte
       if (tu) await openItem(ctx, tu, item);
     });
   }
+
+  bot.command("today", async (ctx) => {
+    const tu = await turn(ctx);
+    if (!tu) return;
+    const links = await db.refreshLinks(tu.uid);
+    if (links.some((l) => l.subject === "staff")) await showStaffDay(ctx, tu, 0);
+    else await route(ctx, tu, links.length > 0);
+  });
 
   bot.command("settings", async (ctx) => {
     const tu = await turn(ctx);
@@ -424,15 +528,15 @@ export function createBot(token: string, deps: BotDeps, config?: BotConfig<Conte
     tu.state.startCenterId = null;
     await save(tu);
     await ctx.reply(lines.join("\n"), remove);
-    if (subjects.length) await showMenu(ctx, tu);
+    if (subjects.length || staffCenters.length) await showMenu(ctx, tu);
   });
 
-  bot.callbackQuery(/^m:(menu|s|a|p|x|k|o|c)$/, async (ctx) => {
+  bot.callbackQuery(/^m:(menu|s|a|p|x|r|k|o|c)$/, async (ctx) => {
     const tu = await turn(ctx);
     if (!tu) return;
     const what = ctx.match[1];
     if (what === "menu") return showMenu(ctx, tu);
-    if (what === "s" || what === "a" || what === "p" || what === "x")
+    if (what === "s" || what === "a" || what === "p" || what === "x" || what === "r")
       return openItem(ctx, tu, what);
     if (what === "k") return showContacts(ctx, tu);
     if (what === "c") return pickCenter(ctx, tu, (await scope(tu)).centers);
@@ -440,7 +544,7 @@ export function createBot(token: string, deps: BotDeps, config?: BotConfig<Conte
   });
 
   // s:{item}:{student}[:{page}]: a child picker or tab, and the paging buttons.
-  bot.callbackQuery(/^s:([sapx]):([0-9a-f-]{36})(?::(-?\d{1,2}))?$/, async (ctx) => {
+  bot.callbackQuery(/^s:([sapxr]):([0-9a-f-]{36})(?::(-?\d{1,2}))?$/, async (ctx) => {
     const tu = await turn(ctx);
     if (!tu) return;
     const all = await db.subjects(tu.uid);
@@ -448,6 +552,12 @@ export function createBot(token: string, deps: BotDeps, config?: BotConfig<Conte
     if (!subject) return showMenu(ctx, tu);
     const siblings = all.filter((s) => s.center_id === subject.center_id);
     await runItem(ctx, tu, ctx.match[1] as Item, subject, siblings, Number(ctx.match[3] ?? 0));
+  });
+
+  // t:{days ahead}: a staff member's day.
+  bot.callbackQuery(/^t:([0-6])$/, async (ctx) => {
+    const tu = await turn(ctx);
+    if (tu) await showStaffDay(ctx, tu, Number(ctx.match[1]));
   });
 
   // n:{item}:{student or center}: the button under an alert, which may be about any of the user's centers.

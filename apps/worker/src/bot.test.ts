@@ -7,6 +7,7 @@ import type {
   LessonRow,
   LinkRow,
   MarkRow,
+  StaffDay,
   SubjectRow,
   WorkerDb,
 } from "./db";
@@ -50,6 +51,8 @@ type World = {
   matches: LinkRow[];
   contacts: BranchContact[];
   marks: MarkRow[];
+  staffDays: StaffDay[];
+  staffOffsets: number[];
   sessions: Map<number, BotState>;
   scheduleRanges: { student: string; from: string; to: string }[];
   attendanceRanges: { student: string; from: string; to: string }[];
@@ -64,6 +67,8 @@ function resetWorld() {
     matches: [],
     contacts: [],
     marks: [],
+    staffDays: [],
+    staffOffsets: [],
     sessions: new Map<number, BotState>(),
     scheduleRanges: [],
     attendanceRanges: [],
@@ -110,6 +115,10 @@ const memoryDb = {
   payments: async () => ({ balance: "-50000000", currency: "UZS", debts: [], payments: [] }),
   scores: async () => [],
   contacts: async () => world.contacts,
+  staffDay: async (_: number, offset: number) => {
+    world.staffOffsets.push(offset);
+    return world.staffDays;
+  },
 } as unknown as WorkerDb;
 
 let updateId = 1;
@@ -255,7 +264,7 @@ describe("the bot", () => {
       expect(last().text).toContain("<b>Ali Valiyev</b>");
       expect(last().text).toContain("<b>Madina Valiyeva</b>");
       expect(last().text).toContain("💳 Owes:");
-      expect(data()).toEqual(["m:s", "m:a", "m:p", "m:x", "m:k", "m:o"]);
+      expect(data()).toEqual(["m:s", "m:a", "m:p", "m:x", "m:r", "m:k", "m:o"]);
     });
 
     it("a name with markup doesn't break the message", async () => {
@@ -522,17 +531,120 @@ describe("the bot", () => {
     });
   });
 
+  describe("the report", () => {
+    /** A press on a button under a picture. */
+    const pressPicture = (what: string) => {
+      const update = press(what) as unknown as { callback_query: { message: object } };
+      Object.assign(update.callback_query.message, {
+        text: undefined,
+        caption: "report",
+        photo: [{ file_id: "x", file_unique_id: "x", width: 1, height: 1 }],
+      });
+      return update as unknown as Update;
+    };
+
+    it("is a picture with the child and month under it", async () => {
+      await bot.handleUpdate(press("m:r"));
+      expect(last().method).toBe("sendPhoto");
+      expect(last().text).toContain("Ali Valiyev · ");
+      expect(data()).toEqual([`s:r:${ALI}:-1`, "m:menu"]);
+    });
+
+    it("pages in place, and the menu comes as a new message under it", async () => {
+      await bot.handleUpdate(pressPicture(`s:r:${ALI}:-1`));
+      expect(last().method).toBe("editMessageMedia");
+      const today = todayIn("Asia/Tashkent");
+      expect(world.attendanceRanges.at(-1)).toEqual({
+        student: ALI,
+        from: monthStart(today, -1),
+        to: addDays(monthStart(today), -1),
+      });
+      await bot.handleUpdate(pressPicture("m:menu"));
+      expect(last().method).toBe("sendMessage");
+    });
+
+    it("never opens for someone else's child", async () => {
+      await bot.handleUpdate(press(`s:r:${VALI}`));
+      expect(fake.calls.some((c) => c.method === "sendPhoto")).toBe(false);
+    });
+  });
+
+  it("a new user meets the banner with the languages under it", async () => {
+    world.links = [];
+    world.subjects = [];
+    world.sessions.clear();
+    await bot.handleUpdate(command("/start"));
+    expect(last().method).toBe("sendPhoto");
+    expect(data()).toEqual(["l:uz", "l:ru", "l:en"]);
+  });
+
   describe("staff", () => {
     beforeEach(() => {
       world.subjects = [];
       world.links = [link("staff")];
     });
 
-    it("see where their alerts come from, and settings", async () => {
+    const day = (extra: Partial<StaffDay> = {}): StaffDay => ({
+      center: "Center <A>",
+      currency: "UZS",
+      day: todayIn("Asia/Tashkent"),
+      role: "owner",
+      lessons: [],
+      collected: null,
+      debt: null,
+      ...extra,
+    });
+
+    it("open on today: money for an owner, days ahead, refresh and settings", async () => {
+      world.staffDays = [
+        day({
+          collected: { amount: "120000000", count: 3 },
+          debt: { amount: "45000000", students: 2 },
+        }),
+      ];
       await bot.handleUpdate(command("/menu"));
-      expect(last().text).toContain("staff alerts");
-      expect(last().text).toContain("Center A");
+      expect(last().text).toContain("Center &lt;A&gt; · Today");
+      expect(last().text).toContain("Collected today:");
+      expect(last().text).toContain("(students: 2)");
+      expect(data()).toEqual(["t:1", "t:0", "m:o"]);
+      expect(world.staffOffsets).toEqual([0]);
+
+      await bot.handleUpdate(press("t:1"));
+      expect(last().method).toBe("editMessageText");
+      expect(world.staffOffsets).toEqual([0, 1]);
+      expect(data()).toEqual(["t:0", "t:2", "t:1", "m:o"]);
+    });
+
+    it("no money lines when the database gives none", async () => {
+      world.staffDays = [day({ role: "teacher" })];
+      await bot.handleUpdate(command("/today"));
+      expect(last().text).not.toContain("Collected");
+      expect(last().text).not.toContain("Debts");
+      expect(last().text).toContain("No lessons on this day.");
+    });
+
+    it("without active access get told so", async () => {
+      await bot.handleUpdate(command("/today"));
+      expect(last().text).toContain("don't have active staff access");
       expect(data()).toEqual(["m:o"]);
+    });
+
+    it("who are also parents reach both from the home screen", async () => {
+      world.subjects = [subject(ALI, "Ali Valiyev")];
+      world.links = [link("guardian"), link("staff")];
+      world.staffDays = [day()];
+      await bot.handleUpdate(command("/menu"));
+      expect(data()).toContain("t:0");
+      await bot.handleUpdate(press("t:0"));
+      expect(data()).toContain("m:menu");
+    });
+
+    it("parents who type /today get their own menu", async () => {
+      world.subjects = [subject(ALI, "Ali Valiyev")];
+      world.links = [link("guardian")];
+      await bot.handleUpdate(command("/today"));
+      expect(last().text).toContain("What would you like to see?");
+      expect(world.staffOffsets).toEqual([]);
     });
 
     it("who blocked the bot are asked for their contact when they come back", async () => {

@@ -35,6 +35,12 @@ const values = {
   group: "IELTS-2",
   month: "October 2026",
   minutes: 15,
+  day: "Today",
+  lessons: 5,
+  marked: 3,
+  expected: 12,
+  count: 2,
+  students: 4,
 };
 
 function keys(node: unknown, prefix: string): string[] {

@@ -1835,9 +1835,9 @@
     "unlinkYes": "Ha, uzish",
     "unlinkNo": "Yoʻq",
     "unlinked": "Tayyor. Qayta ulanish uchun /start yuboring.",
-    "help": "Bu bot farzandingizning darslari, davomati, toʻlovlari va natijalarini koʻrsatadi hamda darsni qoldirish, jadval oʻzgarishi va toʻlovlar haqida xabar beradi.\n\nMenyuni ochish uchun /menu yuboring. Biror narsa notoʻgʻri boʻlsa, oʻquv markazingizga murojaat qiling: maʼlumotlarni ular yuritadi.",
-    "description": "Farzandingizning oʻquv markazidagi darslari, davomati, toʻlovlari va natijalarini kuzatib boring, darsni qoldirish, jadval oʻzgarishi va toʻlovlar haqida xabar oling.\n\nUlanish uchun «Start» tugmasini bosing va telefon raqamingizni yuboring.",
-    "shortDescription": "Farzandingiz darslari, davomati, toʻlovlari va natijalari Telegramda.",
+    "help": "Bu bot farzandingizning darslari, davomati, toʻlovlari va natijalarini koʻrsatadi hamda darsni qoldirish, jadval oʻzgarishi va toʻlovlar haqida xabar beradi.\n\nMenyuni ochish uchun /menu yuboring. Biror narsa notoʻgʻri boʻlsa, oʻquv markazingizga murojaat qiling: maʼlumotlarni ular yuritadi.\n\nXodimlar: /today bugungi darslarni koʻrsatadi.",
+    "description": "Tartib: farzandingizning oʻquv markazidagi darslari, davomati, toʻlovlari va natijalari. Dars qoldirilsa, jadval oʻzgarsa yoki toʻlov vaqti kelsa, xabar keladi.\n\nUlash uchun Start tugmasini bosing va telefon raqamingizni yuboring.",
+    "shortDescription": "Tartib: farzandingizning darslari, davomati, toʻlovlari va natijalari.",
     "command": {
       "menu": "Menyuni ochish",
       "schedule": "Dars jadvali",
@@ -1845,9 +1845,28 @@
       "payments": "Toʻlovlar va cheklar",
       "scores": "Imtihon natijalari",
       "settings": "Til va uzish",
-      "help": "Bot nimalar qila oladi"
+      "help": "Bot nimalar qila oladi",
+      "report": "Oylik hisobot rasmi"
     },
-    "error": "Nimadir xato ketdi. Qaytadan urinib koʻring."
+    "error": "Nimadir xato ketdi. Qaytadan urinib koʻring.",
+    "menuReport": "📈 Hisobot",
+    "menuToday": "🗓 Xodimlar uchun: bugun",
+    "tagline": "Farzandingiz oʻqishi — doim koʻz oldingizda",
+    "reportAttendance": "davomat",
+    "reportCaption": "{student} · {month}",
+    "reportFooter": "Oʻquv markazi maʼlumotlari asosida",
+    "staffTitle": "{center} · {day}",
+    "staffEmpty": "Bu kunda dars yoʻq.",
+    "staffSummary": "📅 Darslar: {lessons} · davomat kiritilgan: {marked}",
+    "staffCollected": "💰 Bugun tushdi: {amount} (toʻlovlar: {count})",
+    "staffDebt": "❗️ Qarzdorlik: {amount} (oʻquvchilar: {students})",
+    "staffStudents": "{expected} oʻquvchi",
+    "staffMarked": "{marked}/{expected} belgilandi",
+    "staffNotMarked": "davomat kiritilmagan",
+    "staffInactive": "Sizda faol xodim huquqi yoʻq. Markaz rahbaridan tekshirishni soʻrang.",
+    "refresh": "🔄 Yangilash",
+    "dayPrev": "◀️ Oldingi kun",
+    "dayNext": "Keyingi kun ▶️"
   },
   "broadcasts": {
     "title": "Xabarnomalar",

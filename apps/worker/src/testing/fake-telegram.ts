@@ -161,7 +161,9 @@ export async function startFakeTelegram(): Promise<FakeTelegram> {
         (c) =>
           c.chatId === String(chatId) &&
           c.method !== "sendChatAction" &&
-          (c.method.startsWith("send") || c.method === "editMessageText"),
+          (c.method.startsWith("send") ||
+            c.method === "editMessageText" ||
+            c.method === "editMessageMedia"),
       ),
     close: () => new Promise((resolve) => server.close(() => resolve())),
   };

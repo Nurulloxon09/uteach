@@ -153,6 +153,16 @@ Status values: ☐ not started · ◐ in progress · ☑ done (all "done when" i
 
 ## Log
 
+### 2026-12-22 · M7h merged forward, M7l Tartib bot
+- M7h (bot redesign) was finished in a worktree but never committed. It is now on top of main; its migration is renamed
+  `20261222090000_m7h_bot` so it runs after the ones already applied.
+- M7l (17, M7l as built): Tartib name and purple, welcome banner, monthly report picture, staff day (`/today`), purple
+  Telegram receipts, `pnpm --filter @uteach/worker brand`. Migration `m7l_staff_today`.
+- Tests: `bot.test.ts`, `staff-day.test.ts`, pgTAP `m7l_staff_today` (22 checks), worker integration test (12, run on a
+  plain Postgres 16 with the PGlite bootstrap).
+- Known gaps: not tried on a real phone; pgTAP not run on real Supabase (CI does); the hosted DB needs both migrations;
+  the web app still says uteach.
+
 ### 2026-12-11 · M7j login + password only, optional phone (plan + build; updated after M7i was removed)
 - Owner chose login + password, "especially without a phone number"; Continue with Google is step 2 (M7k). Plan:
   `PROPOSED (M7j plan)` in 30, notes in 02 and 10.

@@ -54,6 +54,9 @@ No Vercel Hobby: its terms are non-commercial.
 > (`uteach-black.vercel.app`, Hobby) is a preview for the team only, never for a paying center; production stays
 > the VPS (M7).
 
+> PROPOSED (M7l): **`@resvg/resvg-js`** (worker) draws the bot's pictures from SVG as PNG, without a browser. It ships
+> prebuilt binaries for Windows, macOS and Linux (musl included, for the Alpine image).
+
 > PROPOSED (M0): the GitHub repo is linked to a Vercel project (team "student-union"), which deploys every push by default. `vercel.json` sets `git.deploymentEnabled: false` so only our own CI runs on PRs. Remove it if Vercel previews are wanted later.
 
 

@@ -1835,9 +1835,9 @@
     "unlinkYes": "Yes, unlink",
     "unlinkNo": "No",
     "unlinked": "Done. Send /start to link again.",
-    "help": "This bot shows your child's lessons, attendance, payments and scores, and messages you about absences, lesson changes and payments.\n\nSend /menu to open it. If something looks wrong, contact your learning center: they keep these records.",
-    "description": "Follow your child's lessons, attendance, payments and scores at their learning center, and get a message about absences, lesson changes and payments.\n\nTap Start and share your phone number to connect.",
-    "shortDescription": "Your child's lessons, attendance, payments and scores in Telegram.",
+    "help": "This bot shows your child's lessons, attendance, payments and scores, and messages you about absences, lesson changes and payments.\n\nSend /menu to open it. If something looks wrong, contact your learning center: they keep these records.\n\nStaff: /today shows today's lessons.",
+    "description": "Tartib: your child's lessons, attendance, payments and scores at their learning center. Get a message about absences, lesson changes and payments.\n\nTap Start and share your phone number to connect.",
+    "shortDescription": "Tartib: your child's lessons, attendance, payments and scores.",
     "command": {
       "menu": "Open the menu",
       "schedule": "Lessons",
@@ -1845,9 +1845,28 @@
       "payments": "Payments and receipts",
       "scores": "Exam scores",
       "settings": "Language and unlink",
-      "help": "What this bot does"
+      "help": "What this bot does",
+      "report": "This month as a picture"
     },
-    "error": "Something went wrong. Please try again."
+    "error": "Something went wrong. Please try again.",
+    "menuReport": "📈 Report",
+    "menuToday": "🗓 For staff: today",
+    "tagline": "Your child's learning, always in view",
+    "reportAttendance": "attendance",
+    "reportCaption": "{student} · {month}",
+    "reportFooter": "Based on the learning center's records",
+    "staffTitle": "{center} · {day}",
+    "staffEmpty": "No lessons on this day.",
+    "staffSummary": "📅 Lessons: {lessons} · marked: {marked}",
+    "staffCollected": "💰 Collected today: {amount} (payments: {count})",
+    "staffDebt": "❗️ Debts: {amount} (students: {students})",
+    "staffStudents": "students: {expected}",
+    "staffMarked": "{marked}/{expected} marked",
+    "staffNotMarked": "attendance not marked",
+    "staffInactive": "You don't have active staff access. Ask the center's owner to check.",
+    "refresh": "🔄 Refresh",
+    "dayPrev": "◀️ Previous day",
+    "dayNext": "Next day ▶️"
   },
   "broadcasts": {
     "title": "Broadcasts",

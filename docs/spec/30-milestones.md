@@ -716,6 +716,10 @@ Global "done when" for every milestone:
 >   `screens.test.ts`, `sender.test.ts`, `profile.test.ts`, pgTAP `m7h_bot`, additions to the worker integration test.
 > - Not in M7h: the Pay button (M8), Mini App and the score chart (M9), lead enquiry from the bot (M13), parents messaging
 >   the center, per-topic mute, concurrent update handling.
+
+> PROPOSED (M7l, 2026-12-22): **Tartib bot.** ✅ Asked by the owner ("tartib bot with full features and purple").
+> Report picture, staff day, brand. Details in 17 (M7l, as built). Not in it: Pay button (M8), Mini App (M9), reports sent
+> by themselves (M14).
 - [x] Owner/admin/teacher dashboards show the numbers defined in 20, verified against fixture data. (M7c: pgTAP `m7c_dashboards`, 41 checks on a fixture center with 2 branches: every owner number for all branches and each branch, an admin of one branch with and without permissions, both teachers, and refusals for other roles and centers; passes on real Postgres and PGlite. Owner Home checked in the browser on local data; screenshots at 1440/390.)
 - [ ] Prod: `docker compose up` on the VPS serves HTTPS; deploy from CI; worker and web restart automatically; daily DB backup verified by a restore test; error tracking receives a test error; an uptime alert reaches Telegram.
 - [ ] A full dry run with real data from a friendly center (import → a week of attendance → month-start charges → payments → reminders) is completed with no blocking bugs.

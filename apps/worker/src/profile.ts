@@ -12,6 +12,7 @@ export const COMMANDS = [
   "attendance",
   "payments",
   "scores",
+  "report",
   "settings",
   "help",
 ] as const;

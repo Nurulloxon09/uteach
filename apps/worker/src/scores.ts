@@ -25,6 +25,21 @@ export type ScoreCard = {
   recent: { takenOn: string; kind: ExamResultKind; total: number }[];
 };
 
+/**
+ * A card as it stood at the end of `day`, for a past month's report: totals come from the last five results, so a month
+ * before those has none.
+ */
+export function cardUntil(card: ScoreCard, day: string): ScoreCard {
+  if (!card.latest || card.latest.takenOn <= day) return card;
+  const recent = card.recent.filter((r) => r.takenOn <= day);
+  const last = recent.at(-1);
+  return {
+    ...card,
+    recent,
+    latest: last ? { kind: last.kind, takenOn: last.takenOn, scores: {}, total: last.total } : null,
+  };
+}
+
 function daysBetween(from: string, to: string): number {
   const utc = (d: string) => {
     const [y, m, day] = d.split("-").map(Number) as [number, number, number];

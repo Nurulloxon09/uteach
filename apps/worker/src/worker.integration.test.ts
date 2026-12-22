@@ -205,6 +205,22 @@ describe.skipIf(!enabled)("worker with a fake Telegram API", () => {
     expect(fake.sentTo(parentId).at(-1)?.text).toContain("Ali Valiyev · оплаты");
   });
 
+  it("sends the month's report as a picture", async () => {
+    await bot.handleUpdate(press(parentId, "m:r"));
+    expect(fake.sentTo(parentId).at(-1)?.method).toBe("sendPhoto");
+    expect(fake.sentTo(parentId).at(-1)?.text).toContain("Ali Valiyev · ");
+  });
+
+  it("shows the owner today's lessons and money, and a parent neither", async () => {
+    const ownerTg = parentId + 2;
+    await bot.handleUpdate(press(ownerTg, "l:en"));
+    await bot.handleUpdate(contact(ownerTg, `+99892${run}`));
+    const text = fake.sentTo(ownerTg).at(-1)?.text ?? "";
+    expect(text).toContain(`Worker ${run} · Today`);
+    expect(text).toContain("Collected today:");
+    expect(await db.staffDay(parentId, 0)).toEqual([]);
+  });
+
   it("an unknown number gets the no-match reply", async () => {
     await bot.handleUpdate(command(otherId, "/start"));
     await bot.handleUpdate(press(otherId, "l:en"));

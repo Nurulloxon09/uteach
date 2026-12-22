@@ -1,6 +1,13 @@
 import { attendanceRateBp, countMarks } from "@uteach/core";
 import { formatMoney, intlLocale, type Locale } from "@uteach/i18n";
-import type { BranchContact, LessonRow, MarkRow, PaymentsSummary, SubjectRow } from "./db";
+import type {
+  BranchContact,
+  LessonRow,
+  MarkRow,
+  PaymentsSummary,
+  StaffDay,
+  SubjectRow,
+} from "./db";
 import { addDays, formatDay, formatMonth, formatTime, todayIn, type Translate } from "./i18n";
 
 /**
@@ -238,6 +245,65 @@ export function contactsText(
     lines.push("", bold(branch.branch_name));
     if (branch.address) lines.push(`📍 ${esc(branch.address)}`);
     if (branch.phone) lines.push(`📞 ${esc(branch.phone)}`);
+  }
+  return joinLines(lines);
+}
+
+/** A staff member's day in each of their centers: totals first, then every lesson with its attendance. */
+export function staffDayText(
+  days: readonly StaffDay[],
+  offset: number,
+  now: Date,
+  locale: Locale,
+  t: Translate,
+): string {
+  const lines: string[] = [];
+  for (const d of days) {
+    const date = formatDay(d.day, locale);
+    const word = offset === 0 ? t("bot.today") : offset === 1 ? t("bot.tomorrow") : null;
+    if (lines.length) lines.push("");
+    lines.push(
+      bold(t("bot.staffTitle", { center: d.center, day: word ? `${word}, ${date}` : date })),
+    );
+    const real = d.lessons.filter((l) => l.status !== "cancelled");
+    const done = (l: StaffDay["lessons"][number]) => l.marked > 0 && l.marked >= l.expected;
+    if (real.length > 0) {
+      lines.push(
+        esc(t("bot.staffSummary", { lessons: real.length, marked: real.filter(done).length })),
+      );
+    }
+    const money = (minor: string) => formatMoney(BigInt(minor), d.currency, locale);
+    if (d.collected) {
+      const { amount, count } = d.collected;
+      lines.push(esc(t("bot.staffCollected", { amount: money(amount), count })));
+    }
+    if (d.debt) {
+      const { amount, students } = d.debt;
+      lines.push(esc(t("bot.staffDebt", { amount: money(amount), students })));
+    }
+    lines.push("");
+    if (d.lessons.length === 0) lines.push(esc(t("bot.staffEmpty")));
+    for (const l of d.lessons) {
+      const time = `${formatTime(l.startsAt, l.timezone)}–${formatTime(l.endsAt, l.timezone)}`;
+      const parts = [time, l.group];
+      if (l.room) parts.push(l.room);
+      if (l.teacher && d.role !== "teacher") parts.push(l.teacher);
+      const line = esc(parts.join(" · "));
+      if (l.status === "cancelled") {
+        lines.push(`🚫 <s>${line}</s> · ${esc(t("bot.scheduleCancelled"))}`);
+        continue;
+      }
+      const ended = new Date(l.endsAt).getTime() < now.getTime();
+      const { expected, marked } = l;
+      const [mark, note] = done(l)
+        ? ["✅", t("bot.staffMarked", { marked, expected })]
+        : marked > 0
+          ? ["🟠", t("bot.staffMarked", { marked, expected })]
+          : ended && expected > 0
+            ? ["⚠️", t("bot.staffNotMarked")]
+            : ["🕘", t("bot.staffStudents", { expected })];
+      lines.push(`${mark} ${line} · ${esc(note)}`);
+    }
   }
   return joinLines(lines);
 }

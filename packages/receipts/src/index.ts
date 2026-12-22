@@ -3,4 +3,4 @@
  * The caller formats every text (dates, money, labels) in the recipient's language, so the same renderer serves
  * the web app now and the Telegram worker in M4.
  */
-export { renderReceipt, type ReceiptSize, type ReceiptView } from "./receipt";
+export { cardFonts, renderReceipt, type ReceiptSize, type ReceiptView } from "./receipt";
