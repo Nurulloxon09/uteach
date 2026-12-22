@@ -205,6 +205,22 @@ describe.skipIf(!enabled)("worker with a fake Telegram API", () => {
     expect(fake.sentTo(parentId).at(-1)?.text).toContain("Ali Valiyev · оплаты");
   });
 
+  it("sends the month's report as a picture", async () => {
+    await bot.handleUpdate(press(parentId, "m:r"));
+    expect(fake.sentTo(parentId).at(-1)?.method).toBe("sendPhoto");
+    expect(fake.sentTo(parentId).at(-1)?.text).toContain("Ali Valiyev · ");
+  });
+
+  it("shows the owner today's lessons and money, and a parent neither", async () => {
+    const ownerTg = parentId + 2;
+    await bot.handleUpdate(press(ownerTg, "l:en"));
+    await bot.handleUpdate(contact(ownerTg, `+99892${run}`));
+    const text = fake.sentTo(ownerTg).at(-1)?.text ?? "";
+    expect(text).toContain(`Worker ${run} · Today`);
+    expect(text).toContain("Collected today:");
+    expect(await db.staffDay(parentId, 0)).toEqual([]);
+  });
+
   it("an unknown number gets the no-match reply", async () => {
     await bot.handleUpdate(command(otherId, "/start"));
     await bot.handleUpdate(press(otherId, "l:en"));
@@ -219,6 +235,11 @@ describe.skipIf(!enabled)("worker with a fake Telegram API", () => {
     const sent = fake.sentTo(parentId).slice(before);
     expect(sent).toHaveLength(1);
     expect(sent[0]!.text).toContain("Ali Valiyev: пропуск занятия IELTS-2");
+    // The button under it opens the child's attendance in a new message, leaving the alert in place.
+    expect(sent[0]!.replyMarkup).toContain(`n:a:${ctx.student}`);
+    await bot.handleUpdate(press(parentId, `n:a:${ctx.student}`));
+    expect(fake.sentTo(parentId).at(-1)?.method).toBe("sendMessage");
+    expect(fake.sentTo(parentId).at(-1)?.text).toContain("Ali Valiyev · посещаемость");
     const [row] = await admin<{ status: string; channel: string }[]>`
       select status::text, channel::text from public.notification_outbox
       where center_id = ${ctx.center} and template_key = 'absence_alert'`;
@@ -313,6 +334,7 @@ describe.skipIf(!enabled)("worker with a fake Telegram API", () => {
     expect(sent).toHaveLength(1);
     expect(sent[0]!.method).toBe("sendDocument");
     expect(sent[0]!.text).toContain(r.receiptNo);
+    expect(sent[0]!.replyMarkup).toContain(`n:p:${ctx.student}`);
 
     await bot.handleUpdate(press(parentId, `r:${r.paymentId}`));
     expect(fake.sentTo(parentId).at(-1)?.method).toBe("sendDocument");

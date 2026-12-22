@@ -153,6 +153,16 @@ Status values: ☐ not started · ◐ in progress · ☑ done (all "done when" i
 
 ## Log
 
+### 2026-12-22 · M7h merged forward, M7l Tartib bot
+- M7h (bot redesign) was finished in a worktree but never committed. It is now on top of main; its migration is renamed
+  `20261222090000_m7h_bot` so it runs after the ones already applied.
+- M7l (17, M7l as built): Tartib name and purple, welcome banner, monthly report picture, staff day (`/today`), purple
+  Telegram receipts, `pnpm --filter @uteach/worker brand`. Migration `m7l_staff_today`.
+- Tests: `bot.test.ts`, `staff-day.test.ts`, pgTAP `m7l_staff_today` (22 checks), worker integration test (12, run on a
+  plain Postgres 16 with the PGlite bootstrap).
+- Known gaps: not tried on a real phone; pgTAP not run on real Supabase (CI does); the hosted DB needs both migrations;
+  the web app still says uteach.
+
 ### 2026-12-11 · M7j login + password only, optional phone (plan + build; updated after M7i was removed)
 - Owner chose login + password, "especially without a phone number"; Continue with Google is step 2 (M7k). Plan:
   `PROPOSED (M7j plan)` in 30, notes in 02 and 10.
@@ -210,6 +220,20 @@ Status values: ☐ not started · ◐ in progress · ☑ done (all "done when" i
 - Known gaps: e2e not run locally (Playwright browsers missing, offline); CI runs them. `m1_academic` test 36 failed
   on Thursdays (it ordered the next Wednesday and Friday by date); fixed to compare them by id. The hosted project needs sign-ups off, the email
   provider on and `supabase db push`: owner's yes first.
+
+### 2026-11-06 · M7h bot polish
+- The owner asked to make the bot better. Plan and decisions in `30-milestones.md` (M7h) and 17 (M7h, as built).
+- Worker: screens change in place (HTML, `screens.ts`), home with each child's next lesson and balance, child tabs,
+  paging, Contacts, alert buttons (`n:{item}:{id}`), `/` commands and descriptions in uz/ru/en (`profile.ts`).
+- Fixes found while reading the code: `/start` asked a linked user for the language every time; a center's deep link
+  did nothing for someone already linked (against 17); a guardian with no active students got an empty message and an
+  error; staff who blocked the bot and came back were never asked for their contact; a stale button press aborted its
+  handler; the error reply ignored the chosen language.
+- Migration `m7h_bot`: `worker.refresh_links`, `worker.bot_contacts`. pgTAP `m7h_bot` (24 checks).
+- Test fix: `m1_academic` failed on Fridays after the 18:00 lesson (it counted by `starts_at > now()`, now by day); the
+  Thursday fix to test 36 is copied from M7f, which isn't merged yet.
+- Known gaps: not yet tried on a real phone (needs Docker for the local database and the dev bot token); the worker
+  integration test runs only in CI's database job.
 
 ### 2026-10-28 · M7f plan: username login
 - The owner asked for login name + password instead of phone, everyone picking their own login, no SMS. Plan in

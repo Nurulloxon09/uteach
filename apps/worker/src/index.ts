@@ -8,6 +8,7 @@ import { createSmsProvider } from "@uteach/adapters";
 import { createBot } from "./bot";
 import { loadConfig } from "./config";
 import { connect, workerDb } from "./db";
+import { syncBotProfile } from "./profile";
 import { createSender } from "./sender";
 import { RateLimiter, telegramSender } from "./telegram";
 
@@ -82,6 +83,13 @@ await heartbeat();
 timers.beats = setInterval(() => void heartbeat(), config.HEARTBEAT_INTERVAL_MS);
 console.info(`[worker] started at ${startedAt.toISOString()} (sms: ${sms.name})`);
 void sendLoop();
+// Not worth stopping the bot for: the next start tries again.
+void syncBotProfile(bot.api).then(
+  (writes) => {
+    if (writes > 0) console.info(`[bot] profile updated (${writes} change(s))`);
+  },
+  (e: unknown) => console.warn(`[bot] profile not updated: ${String(e)}`),
+);
 await bot.start({
   allowed_updates: ["message", "callback_query", "my_chat_member"],
   drop_pending_updates: false,

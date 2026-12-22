@@ -1,5 +1,6 @@
 import { formatMoney, intlLocale, type Locale } from "@uteach/i18n";
 import { renderReceipt, type ReceiptView } from "@uteach/receipts";
+import { BRAND } from "./brand";
 import type { ReceiptData } from "./db";
 import { translator } from "./i18n";
 
@@ -30,6 +31,7 @@ export function receiptView(data: ReceiptData, locale: Locale): ReceiptView {
     amount: formatMoney(BigInt(data.amount), data.currency, locale),
     footer: t("billing.receipt.footer"),
     voidNote: data.voided ? t("billing.receipt.void", { reason: data.voidReason ?? "" }) : null,
+    accent: BRAND.purple,
   };
 }
 

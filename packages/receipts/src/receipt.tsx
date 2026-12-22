@@ -31,6 +31,8 @@ export type ReceiptView = {
   footer: string;
   /** Set when the payment was voided, e.g. "VOID · Entered twice". */
   voidNote?: string | null;
+  /** Colour of the center name and the amount on the 80 mm receipt. Leave out for thermal printers (black). */
+  accent?: string;
 };
 
 let fontsReady = false;
@@ -49,6 +51,9 @@ const FONT_FILES = {
   manrope800: new URL("../fonts/Manrope_800ExtraBold.ttf", import.meta.url),
 };
 const font = (key: keyof typeof FONT_FILES) => fileURLToPath(FONT_FILES[key]);
+
+/** The Manrope files, for pictures drawn outside the PDF renderer (the Telegram bot's cards). */
+export const cardFonts = () => [font("manrope400"), font("manrope700"), font("manrope800")];
 
 /**
  * Plus Jakarta Sans (the app's font) with Manrope as the fallback for Cyrillic, as in the app (05-ui §3).
@@ -149,12 +154,13 @@ const sheet = StyleSheet.create({
 
 function ThermalReceipt({ view }: { view: ReceiptView }) {
   const s = thermal;
+  const accent = view.accent ? { color: view.accent } : {};
   return (
     <>
       {view.logo ? (
         <Image src={{ data: view.logo.data, format: view.logo.format }} style={s.logo} />
       ) : null}
-      <Text style={s.center}>{view.centerName}</Text>
+      <Text style={[s.center, accent]}>{view.centerName}</Text>
       <Text style={s.branch}>{view.branchLine}</Text>
       <View style={s.rule} />
       <Text style={s.title}>{view.title}</Text>
@@ -168,7 +174,7 @@ function ThermalReceipt({ view }: { view: ReceiptView }) {
       ))}
       <View style={s.rule} />
       <Text style={s.amountLabel}>{view.amountLabel}</Text>
-      <Text style={s.amount}>{view.amount}</Text>
+      <Text style={[s.amount, accent]}>{view.amount}</Text>
       {view.voidNote ? (
         <>
           <View style={s.rule} />

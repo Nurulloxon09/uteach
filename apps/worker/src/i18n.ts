@@ -62,6 +62,22 @@ export function addDays(day: string, days: number): string {
   return new Date(Date.UTC(y, m - 1, d + days)).toISOString().slice(0, 10);
 }
 
+/** "YYYY-MM-01": the first day of the month `months` away from a day. */
+export function monthStart(day: string, months = 0): string {
+  const [y, m] = day.split("-").map(Number) as [number, number, number];
+  return new Date(Date.UTC(y, m - 1 + months, 1)).toISOString().slice(0, 10);
+}
+
+/** A month for people: "October 2026" in the locale. */
+export function formatMonth(day: string, locale: Locale): string {
+  const [y, m] = day.split("-").map(Number) as [number, number, number];
+  return new Intl.DateTimeFormat(intlLocale(locale), {
+    month: "long",
+    year: "numeric",
+    timeZone: "UTC",
+  }).format(new Date(Date.UTC(y, m - 1, 1)));
+}
+
 /** A calendar day for people: "Mon, 14 Oct" in the locale. */
 export function formatDay(day: string, locale: Locale): string {
   const [y, m, d] = day.split("-").map(Number) as [number, number, number];
