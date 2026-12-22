@@ -33,6 +33,7 @@ export {
   Field,
   FieldError,
   FormMessage,
+  PasswordField,
   SelectField,
   SubmitButton,
 } from "./fields";

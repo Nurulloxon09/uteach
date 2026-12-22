@@ -41,6 +41,7 @@ import {
   EmptyState,
   ErrorState,
   Field,
+  PasswordField,
   FilterButton,
   FormDialog,
   InitialsAvatar,
@@ -564,6 +565,13 @@ export function DevUi() {
                 label={t("auth.fields.phone")}
                 state={{ ok: false, fieldErrors: { kitPhone: "validation.phone" } }}
                 defaultValue="12"
+              />
+              <PasswordField
+                name="kitPassword"
+                label={t("auth.fields.password")}
+                hint={t("auth.fields.passwordHint")}
+                defaultValue="sample-pass-1"
+                state={null}
               />
               <TimezoneField
                 name="kitTz"

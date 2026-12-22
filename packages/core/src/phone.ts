@@ -15,9 +15,22 @@ export function normalizePhone(input: string, defaultCountry: string = "UZ"): st
   const trimmed = input.trim();
   if (!trimmed) return null;
   const digitsOnly = trimmed.replace(/[^\d]/g, "");
+  const country = defaultCountry as CountryCode;
+  // "00" is the international prefix ("00998…" = "+998…").
+  if (!trimmed.startsWith("+") && digitsOnly.startsWith("00")) {
+    return valid(`+${digitsOnly.slice(2)}`, country);
+  }
   // People often type the country code without "+": treat a long all-digit string as international.
   const candidate = !trimmed.startsWith("+") && digitsOnly.length > 10 ? `+${digitsOnly}` : trimmed;
-  const parsed = parsePhoneNumberFromString(candidate, defaultCountry as CountryCode);
-  if (!parsed || !parsed.isValid()) return null;
-  return parsed.number;
+  const parsed = valid(candidate, country);
+  if (parsed) return parsed;
+  // An old trunk prefix ("0 90 123 45 67", "8 90 123 45 67"): only tried when the number isn't valid as typed.
+  if (!trimmed.startsWith("+") && /^[08]/.test(digitsOnly))
+    return valid(digitsOnly.slice(1), country);
+  return null;
+}
+
+function valid(value: string, country: CountryCode): string | null {
+  const parsed = parsePhoneNumberFromString(value, country);
+  return parsed && parsed.isValid() ? parsed.number : null;
 }

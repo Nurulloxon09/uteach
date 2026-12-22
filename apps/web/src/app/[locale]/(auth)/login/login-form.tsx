@@ -2,7 +2,7 @@
 
 import { useTranslations } from "next-intl";
 import { useActionState } from "react";
-import { Field, FormMessage, SubmitButton } from "@/components/patterns";
+import { Field, FormMessage, PasswordField, SubmitButton } from "@/components/patterns";
 import { Link } from "@/i18n/navigation";
 import { loginAction } from "../actions";
 
@@ -15,18 +15,16 @@ export function LoginForm({ next }: { next: string | null }) {
       {next ? <input type="hidden" name="next" value={next} /> : null}
       <FormMessage state={state} />
       <Field
-        name="phone"
-        type="tel"
-        inputMode="tel"
-        autoComplete="tel"
-        label={t("fields.phone")}
-        placeholder={t("fields.phonePlaceholder")}
+        name="username"
+        autoComplete="username"
+        autoCapitalize="none"
+        spellCheck={false}
+        label={t("fields.username")}
         state={state}
         required
       />
-      <Field
+      <PasswordField
         name="password"
-        type="password"
         autoComplete="current-password"
         label={t("fields.password")}
         state={state}

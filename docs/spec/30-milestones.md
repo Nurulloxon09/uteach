@@ -667,6 +667,39 @@ Global "done when" for every milestone:
 >   `supabase config push`), then `supabase db push`. Asked before doing it.
 > - Not in M7f: changing your login, sign-in by phone, SMS anywhere in auth (the Eskiz SMS for parents stays M4),
 >   a CAPTCHA on sign-up (until abuse is seen; the server action keeps Supabase's per-IP limits).
+>
+> PROPOSED (M7f, as built, 2026-10-29):
+> - Supabase fills `app_metadata` only after the user row is inserted, so the trigger takes the login from the
+>   hidden email instead (the part before `@login.uteach.invalid`); anything else without a phone is refused.
+> - The owner's Staff list shows each member's login under the name (`member_logins`); /admin's support view lists
+>   the center's people with their logins and "Set new password" (`admin_center_logins`, service role only).
+> - "Change password" is in the account menu (`/reset-password`); `/verify` and the OTP actions are gone. The SMS
+>   hook route stays for later SMS use, but Auth no longer sends codes.
+> - The PGlite stand-in for `auth` gained `email_confirmed_at`, `encrypted_password`, `raw_app_meta_data` and
+>   `auth.sessions`.
+>
+> REMOVED (M7i, 2026-12-11): the Telegram login code was built (#43) and then removed before merging: the owner
+> wants login + password only. Migration `m7i_removed` drops what `m7i_tg_login` added; the wider phone spellings
+> in `normalizePhone` stay.
+>
+> PROPOSED (M7j plan, 2026-12-11; updated the same day when M7i was removed): **login + password only; the phone is
+> optional.** ✅ Asked by the owner ("login + password, especially for people without a phone number"; Continue
+> with Google is step 2, M7k). One PR.
+> - **`/login`** is login + password (M7f form). The old **`/login/password`** (M7i) redirects to `/login` (with
+>   `next`), so saved links keep working.
+> - **Password fields** get a show/hide button (new `PasswordField` pattern, on `/dev/ui`): log in, sign up and
+>   change password. Spaces around the login are trimmed (logins were already case-insensitive).
+> - **Sign-up:** the phone is **optional** ("Phone number (optional)"). Given, it must still be a valid E.164
+>   number. Without one, the person can't link the staff bot (linking matches `profiles.phone`, 17).
+> - **Migration `m7j_optional_phone`:** `profiles.phone` drops `not null` (the E.164 check stays); the new-user
+>   trigger no longer raises `phone_required` (the login is still required). Nothing else reads the phone as
+>   required: the outbox `coalesce`s it, `/admin` centers skips an empty one, bot linking just finds no row.
+> - **Forgot password:** staff ask their owner; owners write to uteach with their login and center name (no longer
+>   "from the phone you signed up with").
+> - **Tests:** pgTAP `m7j_optional_phone` (an account without a phone gets a profile with a null phone; a bad phone
+>   is still refused; no login is still refused); e2e: sign up without a phone and log in on `/login`,
+>   `/login/password` redirects, the show-password button, a bad phone is refused.
+> - Not in M7j: adding or changing your phone after sign-up (M7g "My profile"), Google sign-in (M7k).
 
 > PROPOSED (M7h plan, 2026-11-06): **bot polish.** ✅ Asked by the owner ("make the bot better"), before the dry run puts
 > it in front of real parents. Details in 17 (M7h, as built).

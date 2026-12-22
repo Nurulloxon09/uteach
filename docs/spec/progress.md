@@ -7,7 +7,7 @@ Claude updates this file at the end of every work session and when a milestone's
 Format: newest first. Keep it short and factual.
 
 ## Current milestone
-**M7 · Launch**: ◐ in progress (plan #31; M7a subscriptions & limits, M7b super-admin & audit log, M7c dashboards and M7e public pages & full loop built; M7d and the dry run wait for the owner's accounts and a friendly center). M6 · Exam scores is ☑ done (#27, #28, #29, #30). M5 is ☑ done (#22, #23, #24, #26). M4's last item (sign-up OTP by real SMS) is still open: it waits for
+**M7 · Launch**: ◐ in progress (plan #31; M7a subscriptions & limits, M7b super-admin & audit log, M7c dashboards, M7e public pages & full loop, M7f/M7i login and M7j password-first login built; M7d and the dry run wait for the owner's accounts and a friendly center). M6 · Exam scores is ☑ done (#27, #28, #29, #30). M5 is ☑ done (#22, #23, #24, #26). M4's last item (sign-up OTP by real SMS) is still open: it waits for
 Eskiz and the hosted Phone provider. M6's decisions are in `30-milestones.md` (M6) and the `PROPOSED (M6 plan)`
 notes in 02, 03, 05-ui, 16 and 17.
 
@@ -152,6 +152,64 @@ Status values: ☐ not started · ◐ in progress · ☑ done (all "done when" i
 | Typecheck, lint, unit, i18n, existing M0 e2e pass | ☑ | `pnpm typecheck && pnpm lint && pnpm test && pnpm check:i18n && pnpm db:test:lite && pnpm e2e` all green (2026-10-11); `next build` passes |
 
 ## Log
+
+### 2026-12-11 · M7j login + password only, optional phone (plan + build; updated after M7i was removed)
+- Owner chose login + password, "especially without a phone number"; Continue with Google is step 2 (M7k). Plan:
+  `PROPOSED (M7j plan)` in 30, notes in 02 and 10.
+- `/login` is login + password; `/login/password` (M7i's address) redirects to `/login` and keeps `next`.
+- New `PasswordField` pattern (show/hide button, on `/dev/ui`) on log in, sign up and change password.
+- Sign-up phone is optional (`optionalPhoneField`); migration `m7j_optional_phone`: `profiles.phone` nullable, the
+  new-user trigger no longer raises `phone_required`. `CurrentUser.phone` is nullable.
+- Forgot password: owners write to uteach with their login and center name.
+- Tests: pgTAP `m7j_optional_phone` (6 checks; PGlite and local Supabase); e2e `m7j-password-login.spec.ts`
+  (4 tests); helpers log in on `/login`. Screenshots of the auth pages at 1440/390 checked.
+- Migrations applied by hand to the local DB (no reset). Known gaps: full e2e suite not run locally (CI runs it);
+  M7g's `memberships.phone` back-fill must allow a profile without a phone when M7g is merged; hosted DB needs
+  `supabase db push` (owner's yes first).
+
+### 2026-12-11 · M7i removed (Telegram login code)
+- The owner doesn't want the Telegram login code: login + password (M7f) is the only way in. Removed before #43
+  merged: `/login/code` and the code form, the server actions, `lib/login-code`, `loginCodeEnv` and
+  `LOGIN_CODE_SECRET` / the web's `TELEGRAM_BOT_TOKEN` (env examples, compose, CI), the m7i e2e spec and its
+  catalog keys; `/login` is the login + password form again. Kept: the `normalizePhone` spellings and the bot
+  username build arg (Settings → Telegram uses it).
+- Migration `m7i_removed` (the M7i migration is left as it was): drops `private.login_codes` and the four
+  `login_code_*` functions; `prune_otp_sends` back to its M4b body. pgTAP `m7i_removed` replaces `m7i_tg_login`.
+- Also on this branch: Docker images install with `--prefer-offline` (pnpm 12's supply-chain check needs metadata
+  `pnpm fetch` doesn't keep); pgTAP `m1_academic` test 45 no longer fails on Friday evenings.
+- Spec: the M7i plan in 30 is replaced by a REMOVED note; notes in 01, 02 and 10 updated.
+
+### 2026-12-09 · M7i Telegram login code (plan + build, on top of M7f)
+- Owner chose option A: **staff** log in on `/login` with their phone and a 6-digit code from the bot; login +
+  password moved to `/login/password`. Students and parents still have no website login (M9 Mini App).
+- Migration `m7i_tg_login`: `private.login_codes` and the service-role functions `login_code_issue` (60 s / 5 an
+  hour per phone, older codes end, returns the live staff chats), `login_code_take` (counts the try first, 5 max),
+  `login_code_accounts`, `login_code_use`; the daily `prune_otp_sends` drops day-old codes.
+- Server actions `sendLoginCodeAction` / `verifyLoginCodeAction`: HMAC-SHA-256 of `{id}:{code}` under
+  `LOGIN_CODE_SECRET`, `sendMessage` straight from the web server, the same code step for every number, an account
+  picker when one phone opens several accounts, the session from `generateLink` + `verifyOtp`.
+- `normalizePhone` now also reads `0…`, `8…` and `00…` spellings (only when the number isn't valid as typed).
+- Docker: the web image gets `NEXT_PUBLIC_TELEGRAM_BOT_USERNAME` at build, and `TELEGRAM_BOT_TOKEN` and
+  `LOGIN_CODE_SECRET` at run time.
+- Tests: pgTAP `m7i_tg_login` (36 checks, PGlite and local Supabase); `login-code.test.ts`; more phone spellings;
+  e2e `m7i-tg-login.spec.ts` against a fake Bot API (3 tests, pass locally). Other specs log in on
+  `/login/password`; the m4 spec now sees the bot link because the e2e sets a bot username.
+- Decisions: `PROPOSED (M7i plan)` in 30, notes in 01, 02 and 10.
+- Known gaps: the full e2e suite wasn't run locally (it resets the DB, which holds the owner's dev data); CI runs
+  it. No per-IP limit on codes yet.
+
+### 2026-10-29 · M7f username login built
+- Migration `m7f_username_login`: `profiles.username` (existing accounts `u` + phone digits, with the matching hidden
+  Auth email), phone no longer unique, the trigger reads the login from the Auth email, `accept_invite` without the
+  phone check, `set_member_password`, `admin_set_password`, `member_logins`, `admin_center_logins`.
+- Sign-up creates the account on the server (service role; public Auth sign-ups off); log in with login +
+  password; the forgot-password page explains owner / uteach resets; Staff → Set new password (owners); /admin
+  support view → Set new password; account menu → Change password. `/verify` removed.
+- Tests: pgTAP `m7f_username_login`; `packages/core` `login.test.ts`; every e2e spec logs in by login; the m0 e2e
+  covers change password, case-insensitive login, the forgot page, a taken login and the owner's reset.
+- Known gaps: e2e not run locally (Playwright browsers missing, offline); CI runs them. `m1_academic` test 36 failed
+  on Thursdays (it ordered the next Wednesday and Friday by date); fixed to compare them by id. The hosted project needs sign-ups off, the email
+  provider on and `supabase db push`: owner's yes first.
 
 ### 2026-11-06 · M7h bot polish
 - The owner asked to make the bot better. Plan and decisions in `30-milestones.md` (M7h) and 17 (M7h, as built).

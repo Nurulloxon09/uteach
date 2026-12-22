@@ -6,7 +6,7 @@ import { createClient } from "@/lib/supabase/server";
 
 export type CurrentUser = {
   id: string;
-  phone: string;
+  phone: string | null;
   fullName: string;
   locale: string;
 };
